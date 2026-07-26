@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forward force — fourteen models</title>
+<style>
+  :root{
+    --bg:#0A0E13; --panel:#111820; --panel2:#0E141B; --line:#1E2A36;
+    --ink:#E6EDF3; --mute:#8B9AAB; --dim:#5D6B7A;
+    --lift:#22D3EE; --drag:#FB7185; --res:#FBBF24; --wind:#7C8FA3;
+    --go:#4ADE80; --no:#F43F5E; --warn:#FBBF24;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px 80px}
+  .tech{display:none}
+  body.mode-tech .tech{display:block}
+  body.mode-tech .plain{display:none}
+  body.mode-tech .note .tech{display:inline}
+  a{color:inherit}
+
+  .bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;
+    background:rgba(10,14,19,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+    margin:0 -24px;padding:11px 24px}
+  .home-link{font:600 11px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);
+    text-decoration:none;white-space:nowrap}
+  .home-link:hover{color:var(--ink)}
+  .bar .spacer{margin-left:auto}
+  .seg{display:flex;background:#141D26;border:1px solid #253442;border-radius:9px;padding:3px;gap:3px}
+  .seg button{background:none;border:0;color:var(--mute);font:600 12px/1 var(--mono);letter-spacing:.05em;
+    padding:8px 13px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  .seg button[aria-pressed=true]{background:#22303F;color:var(--ink)}
+  .seg button:hover{color:var(--ink)}
+  .navsel{background:#141D26;border:1px solid #253442;color:var(--mute);border-radius:8px;
+    padding:8px 10px;font:600 11.5px/1 var(--mono);max-width:220px}
+
+  header.hero{border-bottom:1px solid var(--line);padding:44px 0 34px;margin-bottom:8px}
+  .kicker{font:600 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+  h1{font-size:clamp(28px,4.2vw,45px);line-height:1.08;margin:0 0 22px;font-weight:640;letter-spacing:-.022em;max-width:20ch}
+  h1 em{font-style:normal;color:var(--lift)}
+  .answer{font-size:clamp(18px,2.2vw,24px);line-height:1.45;max-width:36ch;font-weight:520;letter-spacing:-.012em;
+    border-left:3px solid var(--res);padding-left:20px;margin:0 0 22px;color:var(--ink)}
+  .lede{max-width:64ch;color:var(--mute);font-size:16.5px;margin:0}
+
+  section{margin:48px 0 0}
+  h2{font-size:22px;font-weight:620;letter-spacing:-.016em;margin:0 0 8px}
+  .sub{color:var(--mute);max-width:72ch;margin:0 0 20px;font-size:15.5px}
+  .grouphead{display:flex;align-items:baseline;gap:12px;margin:42px 0 14px;flex-wrap:wrap}
+  .grouphead .g{font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .grouphead .gd{color:var(--dim);font-size:13.5px}
+  .g.works{color:#6EE7A0} .g.marginal{color:#FCD34D} .g.fails{color:#FB7185}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .cd{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);
+    border-radius:12px;padding:17px 18px;text-decoration:none;color:inherit;display:flex;flex-direction:column;
+    transition:transform .13s,background .13s}
+  .cd:hover{background:#141D26;transform:translateY(-2px)}
+  .cd[data-v=works]{border-left-color:var(--go)}
+  .cd[data-v=marginal]{border-left-color:var(--warn)}
+  .cd[data-v=fails]{border-left-color:var(--no)}
+  .cd .num{font:700 10px/1 var(--mono);color:var(--dim);letter-spacing:.14em;margin-bottom:9px}
+  .cd h3{margin:0 0 8px;font-size:17px;font-weight:620;letter-spacing:-.014em;line-height:1.25}
+  .cd .hook{color:var(--mute);font-size:13.5px;line-height:1.5;margin:0 0 14px}
+  .cd .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    border-top:1px solid var(--line);padding-top:11px}
+  .cd .badge{font:700 9.5px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;border-radius:5px;padding:5px 8px}
+  .cd[data-v=works] .badge{background:rgba(74,222,128,.13);color:#6EE7A0}
+  .cd[data-v=marginal] .badge{background:rgba(251,191,36,.13);color:#FCD34D}
+  .cd[data-v=fails] .badge{background:rgba(244,63,94,.13);color:#FB7185}
+  .cd .open{font:600 10.5px/1 var(--mono);color:var(--dim);letter-spacing:.1em}
+  .cd:hover .open{color:var(--lift)}
+
+  .test{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  @media(max-width:760px){.test{grid-template-columns:1fr}}
+  .tbox{border-radius:13px;padding:21px;border:1px solid}
+  .tbox.no{background:rgba(244,63,94,.055);border-color:rgba(244,63,94,.3)}
+  .tbox.yes{background:rgba(74,222,128,.055);border-color:rgba(74,222,128,.3)}
+  .tbox .h{font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:11px}
+  .tbox.no .h{color:#F87171} .tbox.yes .h{color:#4ADE80}
+  .tbox .q{font-size:17px;font-weight:560;line-height:1.4;margin-bottom:9px;color:var(--ink)}
+  .tbox .d{font-size:14px;color:var(--mute);line-height:1.6}
+
+  .phead{padding:34px 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+  .phead .top{display:flex;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+  .phead .badge{font:700 9.5px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;border-radius:5px;padding:6px 9px}
+  .phead[data-v=works] .badge{background:rgba(74,222,128,.13);color:#6EE7A0}
+  .phead[data-v=marginal] .badge{background:rgba(251,191,36,.13);color:#FCD34D}
+  .phead[data-v=fails] .badge{background:rgba(244,63,94,.13);color:#FB7185}
+  .phead .idx{font:700 10px/1 var(--mono);color:var(--dim);letter-spacing:.14em}
+  .phead h1{font-size:clamp(25px,3.4vw,36px);margin:0 0 12px;max-width:24ch}
+  .phead .kick{color:var(--mute);font-size:16.5px;max-width:62ch;margin:0 0 13px;line-height:1.5}
+  .phead .esrc{font:600 11.5px/1.5 var(--mono);color:var(--dim);letter-spacing:.03em}
+  .phead .esrc b{color:var(--ink);font-weight:640}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .grid{display:grid;grid-template-columns:1fr 330px}
+  @media(max-width:940px){.grid{grid-template-columns:1fr}}
+  .stage{padding:8px 8px 0;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .stage svg{display:block;width:100%;height:auto}
+  .side{border-left:1px solid var(--line);background:var(--panel2);padding:22px}
+  @media(max-width:940px){.side{border-left:0;border-top:1px solid var(--line)}}
+
+  .ctl{margin-bottom:22px}
+  .ctl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
+  .ctl-lab{font:600 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .ctl-val{font:600 16px/1 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#243342}
+  input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#243342}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--ink);border:3px solid #0A0E13;box-shadow:0 0 0 1px #46596C}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid #0A0E13;box-shadow:0 0 0 1px #46596C}
+  .hint{color:var(--dim);font:11.5px/1.4 var(--mono);margin-top:4px}
+
+  .big{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+  .big .item{margin-bottom:18px}
+  .big .t{font:600 10.5px/1.3 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+  .big .n{font:700 25px/1.12 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+  .big .s{font-size:13px;color:var(--mute);line-height:1.5;margin-top:5px}
+  .rows{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4.5px 0;font-size:13px}
+  .row .k{color:var(--mute)}
+  .row .v{font:600 13px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+
+  .verdict{margin-top:18px;border-radius:10px;padding:14px 15px;font-size:13.5px;line-height:1.55;border:1px solid}
+  .verdict.bad{background:rgba(244,63,94,.07);border-color:rgba(244,63,94,.34);color:#FDA4AF}
+  .verdict.good{background:rgba(74,222,128,.07);border-color:rgba(74,222,128,.34);color:#86EFAC}
+  .verdict.warn{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.34);color:#FCD34D}
+  .verdict b{display:block;font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+
+  .eq{font:400 13.5px/1.9 var(--mono);background:var(--panel2);border:1px solid var(--line);
+      border-radius:10px;padding:15px 17px;color:var(--mute);overflow-x:auto;white-space:nowrap;margin-top:18px}
+  .eq .hl{color:var(--ink)} .eq .c-l{color:var(--lift)} .eq .c-d{color:var(--drag)}
+  .eq .c-r{color:var(--res)} .eq .c-g{color:var(--go)} .eq .c-n{color:var(--no)}
+  .note{margin:24px 0 0;border-left:2px solid var(--lift);padding:2px 0 2px 18px;color:var(--mute);max-width:72ch;font-size:15.5px}
+  .note strong{color:var(--ink);font-weight:600}
+
+  .prevnext{display:flex;gap:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+  .pn{flex:1 1 230px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;text-decoration:none;color:inherit}
+  .pn:hover{background:#141D26}
+  .pn .l{font:700 9.5px/1 var(--mono);letter-spacing:.13em;color:var(--dim);text-transform:uppercase}
+  .pn .t{margin-top:6px;font-size:14.5px;font-weight:560}
+  footer{margin-top:52px;border-top:1px solid var(--line);padding-top:22px;color:var(--dim);font-size:12.5px;line-height:1.7}
+  footer a{color:#7FA8C4}
+  @media(max-width:700px){
+    .wrap{padding:0 16px 60px}
+    .bar{margin:0 -16px;padding:10px 16px;flex-wrap:wrap;gap:8px}
+    .home-link{font-size:10px;letter-spacing:.08em}
+    .navsel{order:3;flex:1 1 100%;max-width:100%;font-size:11px}
+    .seg button{padding:7px 9px;font-size:11px}
+    .cards{grid-template-columns:1fr}
+    .eq{font-size:12px;padding:13px 14px}
+    h1,.answer{max-width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="home-link" href="#/" id="homeLink">FOURTEEN MODELS</a>
+    <span class="spacer"></span>
+    <select class="navsel" id="navsel" aria-label="Jump to model"></select>
+    <div class="seg" role="group" aria-label="Detail level">
+      <button id="mPlain" aria-pressed="true">PLAIN</button>
+      <button id="mTech" aria-pressed="false">PHYSICS</button>
+    </div>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const el=(t,at)=>{const n=document.createElementNS(NS,t);for(const k in at)n.setAttribute(k,at[k]);return n;};
+const T=(x,y,s,at)=>{const n=el("text",Object.assign({x:x,y:y},at||{}));n.textContent=s;return n;};
+const C={lift:"#22D3EE",drag:"#FB7185",res:"#FBBF24",wind:"#7C8FA3",go:"#4ADE80",no:"#F43F5E",
+         warn:"#FBBF24",ink:"#E6EDF3",mute:"#8B9AAB",dim:"#5D6B7A",grid:"#1A2530"};
+const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+let TECH=false;
+const RHO=1.225, G=9.80665;                       /* SI internally, US on screen */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- US unit conversion & formatting ---------- */
+const K_MPH=2.2369363, K_LBF=0.22480894, K_FT=3.2808399, K_SQFT=10.763910, K_HP=1/745.6999;
+const toMph=v=>v*K_MPH,  toMps=v=>v/K_MPH;
+const toLb =n=>n*K_LBF,  toN  =l=>l/K_LBF;
+const toFt =m=>m*K_FT,   toM  =f=>f/K_FT;
+const toSqft=a=>a*K_SQFT,toM2 =a=>a/K_SQFT;
+function num(x,d){
+  const s=(+x).toFixed(d==null?0:d).split(".");
+  s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");
+  return s.join(".");
+}
+const F  =n=>{const l=toLb(n); return Math.abs(l)>=4000?num(l/2000,1)+" tons":num(l)+" lb";};
+const Flb=n=>num(toLb(n))+" lb";
+const V  =v=>num(toMph(v))+" mph";
+const P  =w=>{const a=Math.abs(w);
+  return a>=745.7?num(w*K_HP)+" hp":a>=1?num(w,1)+" W":num(w*1000,1)+" mW";};
+const HPn=w=>num(w*K_HP);
+const LEN=m=>{const f=toFt(m);return Math.abs(f)>=5280?num(f/5280,2)+" miles":num(f)+" ft";};
+const CAR={mN:798*G, mLb:1760, mu:1.6, CdA:1.30, ClA:4.0};
+
+/* ---------- svg helpers ---------- */
+let uid=0;
+function arrow(svg,x1,y1,x2,y2,color,w,o){
+  o=o||{};
+  if(Math.hypot(x2-x1,y2-y1)<0.6)return;
+  const id="a"+(uid++);
+  let defs=svg.querySelector("defs"); if(!defs){defs=el("defs",{});svg.insertBefore(defs,svg.firstChild);}
+  const m=el("marker",{id:id,viewBox:"0 0 10 10",refX:"7.4",refY:"5",
+    markerWidth:(o.head||4.2),markerHeight:(o.head||4.2),orient:"auto-start-reverse"});
+  m.appendChild(el("path",{d:"M0,0.6 L9.4,5 L0,9.4 L2.4,5 Z",fill:color}));
+  defs.appendChild(m);
+  const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":w,"marker-end":"url(#"+id+")"};
+  if(o.op!=null)a.opacity=o.op;
+  if(o.dash)a["stroke-dasharray"]=o.dash;
+  svg.appendChild(el("line",a));
+}
+function hatch(svg,id,color,op){
+  let defs=svg.querySelector("defs"); if(!defs){defs=el("defs",{});svg.insertBefore(defs,svg.firstChild);}
+  const p=el("pattern",{id:id,width:"9",height:"9",patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});
+  p.appendChild(el("line",{x1:"0",y1:"0",x2:"0",y2:"9",stroke:color,"stroke-width":"1.4",opacity:op}));
+  defs.appendChild(p);
+}
+function polarPt(cx,cy,r,deg){const a=deg*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arcPath(cx,cy,r,a0,a1){
+  const p0=polarPt(cx,cy,r,a0),p1=polarPt(cx,cy,r,a1);
+  return "M"+p0[0].toFixed(2)+","+p0[1].toFixed(2)+" A"+r+","+r+" 0 "+(Math.abs(a1-a0)>180?1:0)+" "+(a1>a0?1:0)+" "+p1[0].toFixed(2)+","+p1[1].toFixed(2);
+}
+function title(svg,x,y,s,sub){
+  svg.appendChild(T(x,y,s,{fill:C.dim,"font-family":MONO,"font-size":11,"font-weight":700,"letter-spacing":".12em"}));
+  if(sub)svg.appendChild(T(x,y+17,sub,{fill:C.dim,"font-family":MONO,"font-size":10.5,opacity:.72}));
+}
+function plot(svg,o){
+  const x0=o.x0,y0=o.y0,w=o.w,h=o.h,[xa,xb]=o.xdom,[ya,yb]=o.ydom;
+  const X=v=>x0+(v-xa)/(xb-xa)*w, Y=v=>y0+h-(v-ya)/(yb-ya)*h;
+  const nx=o.nx||4, ny=o.ny||4;
+  for(let i=0;i<=ny;i++){
+    const y=y0+h*i/ny;
+    svg.appendChild(el("line",{x1:x0,y1:y,x2:x0+w,y2:y,stroke:C.grid,"stroke-width":1}));
+    svg.appendChild(T(x0-9,y+4,(o.yfmt||(v=>num(v)))(yb-(yb-ya)*i/ny),{fill:C.dim,"font-family":MONO,"font-size":10,"text-anchor":"end"}));
+  }
+  for(let i=0;i<=nx;i++){
+    const x=x0+w*i/nx;
+    svg.appendChild(el("line",{x1:x,y1:y0,x2:x,y2:y0+h,stroke:C.grid,"stroke-width":1}));
+    svg.appendChild(T(x,y0+h+18,(o.xfmt||(v=>num(v)))(xa+(xb-xa)*i/nx),{fill:C.dim,"font-family":MONO,"font-size":10,"text-anchor":"middle"}));
+  }
+  if(o.xlab)svg.appendChild(T(x0+w/2,y0+h+40,o.xlab,{fill:C.mute,"font-family":MONO,"font-size":11,"text-anchor":"middle"}));
+  (o.hlines||[]).forEach(l=>{
+    svg.appendChild(el("line",{x1:x0,y1:Y(l.v),x2:x0+w,y2:Y(l.v),stroke:l.color,"stroke-width":1.4,
+      "stroke-dasharray":"4 5",opacity:l.op==null?.7:l.op}));
+    if(l.lab)svg.appendChild(T(l.at==="left"?x0+6:x0+w-6,Y(l.v)+(l.labDy||-7),l.lab,
+      {fill:l.color,"font-family":MONO,"font-size":10.5,"text-anchor":l.at==="left"?"start":"end","font-weight":700}));
+  });
+  (o.series||[]).forEach(s=>{
+    let d="";
+    s.pts.forEach((p,i)=>{d+=(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(clamp(p[1],ya-(yb-ya),yb+(yb-ya))).toFixed(1);});
+    const at={d:d,fill:"none",stroke:s.color,"stroke-width":s.w||2.6,"stroke-linejoin":"round"};
+    if(s.dash)at["stroke-dasharray"]=s.dash;
+    svg.appendChild(el("path",at));
+    if(s.lab){
+      const lp=s.pts[Math.min(s.labAt!=null?s.labAt:s.pts.length-1,s.pts.length-1)]||s.pts[s.pts.length-1];
+      svg.appendChild(T(clamp(X(lp[0]),x0+4,x0+w-4)+(s.labDx||6),clamp(Y(lp[1]),y0+12,y0+h)+(s.labDy||-8),s.lab,
+        {fill:s.color,"font-family":MONO,"font-size":11.5,"font-weight":700,"text-anchor":s.labAnchor||"start"}));
+    }
+  });
+  (o.marks||[]).forEach(m=>{
+    const px=X(m.x),py=Y(clamp(m.y,ya,yb));
+    svg.appendChild(el("circle",{cx:px,cy:py,r:m.r||6.5,fill:m.color,stroke:"#0A0E13","stroke-width":2}));
+    if(m.lab)svg.appendChild(T(px+(m.dx||12),py+(m.dy||4),m.lab,{fill:m.color,"font-family":MONO,"font-size":12,"font-weight":700,"text-anchor":m.anchor||"start"}));
+  });
+  return {X:X,Y:Y};
+}
+function bars(svg,o){
+  const x0=o.x0,w=o.w; let y=o.y0;
+  const max=o.max||Math.max.apply(null,o.items.map(i=>i.v));
+  o.items.forEach(it=>{
+    svg.appendChild(T(x0-16,y+6,it.lab,{fill:C.mute,"font-family":MONO,"font-size":12.5,"text-anchor":"end"}));
+    if(it.sub)svg.appendChild(T(x0-16,y+23,it.sub,{fill:C.dim,"font-family":MONO,"font-size":10.5,"text-anchor":"end"}));
+    svg.appendChild(el("rect",{x:x0,y:y-14,width:w,height:28,fill:"#141D26",rx:4}));
+    const bw=Math.max(2,clamp(it.v/max,0,1)*w);
+    svg.appendChild(el("rect",{x:x0,y:y-14,width:bw,height:28,fill:it.color,rx:4,opacity:.9}));
+    svg.appendChild(T(x0+bw+12,y+5,it.txt,{fill:C.ink,"font-family":MONO,"font-size":13,"font-weight":700}));
+    y+=o.gap||72;
+  });
+  return y;
+}
+function bisect(f,a,b,it){
+  let fa=f(a);
+  if(fa*f(b)>0)return f(b)>0?b:a;
+  for(let i=0;i<(it||60);i++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0){b=m;}else{a=m;fa=fm;}}
+  return (a+b)/2;
+}
+/* shared wing aerodynamics (SI internally) */
+const W={S:1.0,AR:3.5,e:0.85,CD0:0.020,CLMAX:1.5};
+W.K=1/(Math.PI*W.AR*W.e); W.A3D=(2*Math.PI)/(1+2/(W.AR*W.e));
+W.AL0=-6*Math.PI/180; W.STALL=W.AL0+W.CLMAX/W.A3D;
+function wingCL(a){const r=a*Math.PI/180;return r<=W.STALL?W.A3D*(r-W.AL0):W.CLMAX*Math.max(.45,1-2.2*(r-W.STALL));}
+function wingSolve(v,a){
+  const q=.5*RHO*v*v, cl=wingCL(a), cdi=W.K*cl*cl, cd=W.CD0+cdi;
+  const L=q*W.S*cl, D=q*W.S*cd;
+  return {q:q,cl:cl,cd:cd,L:L,D:D,R:Math.hypot(L,D),ld:D>0?L/D:0,ind:cdi/cd,P:D*v};
+}
+
+const PAGES=[
+
+/* ===== 1 · WING ===== */
+{
+ id:"wing", cat:"fails", title:"Tilting the wing forward",
+ kick:"Angle a wing steeply enough and surely some of its push points ahead — the way your hand does out of a car window?",
+ esrc:"Nothing. <b>Closed loop.</b>", stageH:580,
+ controls:[
+  {id:"v",lab:"Speed",min:20,max:220,step:5,val:155,fmt:v=>num(v)+" mph"},
+  {id:"a",lab:"Wing tilt",min:-20,max:30,step:1,val:10,fmt:v=>v+"°",
+   hint:v=>v>17?"tilted too far — the air has let go":v<-6?"flipped over — now lifting the car":"working normally"}
+ ],
+ solve:c=>{const s=wingSolve(toMps(c.v),c.a);s.tilt=Math.atan2(s.D,Math.abs(s.L))*180/Math.PI;return s;},
+ draw:(svg,c,o)=>{
+  hatch(svg,"fh",C.no,.16);
+  const OX=430,OY=248,GY=506,up=o.L<0;
+  svg.appendChild(el("rect",{x:OX,y:16,width:948-OX,height:GY-16,fill:"url(#fh)",opacity:.5}));
+  svg.appendChild(el("rect",{x:OX,y:16,width:948-OX,height:GY-16,fill:C.no,opacity:.035}));
+  svg.appendChild(el("line",{x1:OX,y1:16,x2:OX,y2:GY,stroke:"#3A4C60","stroke-width":1.4,"stroke-dasharray":"5 5"}));
+  svg.appendChild(T(OX+16,40,"FORWARDS",{fill:"#F87171","font-family":MONO,"font-size":13,"font-weight":700,"letter-spacing":".14em"}));
+  svg.appendChild(T(OX+16,59,"nothing the wing does ever points this way",{fill:"#9A5765","font-family":MONO,"font-size":11.5}));
+  svg.appendChild(T(OX-16,40,"BACKWARDS",{fill:C.mute,"font-family":MONO,"font-size":13,"font-weight":700,"letter-spacing":".14em","text-anchor":"end"}));
+  svg.appendChild(el("line",{x1:40,y1:GY,x2:940,y2:GY,stroke:"#2A3A4A","stroke-width":1.5}));
+  for(let x=40;x<940;x+=26)svg.appendChild(el("line",{x1:x,y1:GY,x2:x-9,y2:GY+9,stroke:"#1C2836","stroke-width":1.4}));
+  svg.appendChild(el("path",{d:"M392,470 L392,436 L455,430 L500,414 L548,396 L590,392 L618,398 L700,404 L790,412 L858,420 L880,432 L892,470 Z",
+    fill:"#243444",stroke:"#31465B","stroke-width":1.2}));
+  svg.appendChild(el("path",{d:"M556,396 q30,-30 66,-28 q22,1 30,10 l-34,20 Z",fill:"#1B2836"}));
+  svg.appendChild(el("path",{d:"M556,394 q34,-34 74,-30",fill:"none",stroke:"#3A5471","stroke-width":2.4,"stroke-linecap":"round"}));
+  [[452,462],[832,462]].forEach(p=>{
+    svg.appendChild(el("circle",{cx:p[0],cy:p[1],r:44,fill:"#131C26",stroke:"#2E4055","stroke-width":2}));
+    svg.appendChild(el("circle",{cx:p[0],cy:p[1],r:20,fill:"#1D2B39"}));});
+  svg.appendChild(el("path",{d:"M886,452 l58,-6 l0,9 l-58,7 Z",fill:"#243444",stroke:"#31465B","stroke-width":1}));
+  svg.appendChild(el("rect",{x:OX-6,y:OY-4,width:11,height:186,fill:"#1B2836",stroke:"#2E4055","stroke-width":1}));
+  for(let i=0;i<3;i++)arrow(svg,OX+300-i*8,OY-118+i*22,OX+128-i*8,OY-118+i*22,C.wind,1.7,{op:.62,head:3.6});
+  svg.appendChild(T(OX+308,OY-114,"air rushing past, dead ahead",{fill:C.wind,"font-family":MONO,"font-size":12.5}));
+  const ch=118;
+  const wg=el("g",{transform:"translate("+OX+","+OY+") rotate("+c.a+")"});
+  wg.appendChild(el("path",{d:"M"+(ch/2)+",0 C"+(ch*.16)+",13 "+(-ch*.18)+",17 "+(-ch/2)+",6 C"+(-ch*.2)+",4 "+(ch*.18)+",-2 "+(ch/2)+",0 Z",
+    fill:"#33495F",stroke:"#6C8AA8","stroke-width":1.4}));
+  svg.appendChild(wg);
+  let ref=0;for(let t=-20;t<=30;t+=1){const s=wingSolve(toMps(c.v),t);ref=Math.max(ref,Math.abs(s.L),s.R);}
+  const px=196/ref, Ly=OY+o.L*px, Dx=OX-o.D*px;
+  svg.appendChild(el("line",{x1:OX,y1:Ly,x2:Dx,y2:Ly,stroke:C.res,"stroke-width":1,"stroke-dasharray":"3 4",opacity:.4}));
+  svg.appendChild(el("line",{x1:Dx,y1:OY,x2:Dx,y2:Ly,stroke:C.res,"stroke-width":1,"stroke-dasharray":"3 4",opacity:.4}));
+  arrow(svg,OX,OY,Dx,OY,C.drag,4.2);arrow(svg,OX,OY,OX,Ly,C.lift,4.2);arrow(svg,OX,OY,Dx,Ly,C.res,5.4);
+  svg.appendChild(el("circle",{cx:OX,cy:OY,r:4.6,fill:"#0A0E13",stroke:C.ink,"stroke-width":2}));
+  svg.appendChild(T(OX+15,Ly+(up?-8:18),(up?"PUSHES UP  ":"PUSHES DOWN  ")+Flb(Math.abs(o.L)),
+    {fill:C.lift,"font-family":MONO,"font-size":13.5,"font-weight":700}));
+  svg.appendChild(el("line",{x1:Dx-2,y1:OY-4,x2:OX-64,y2:OY-40,stroke:C.drag,"stroke-width":1,opacity:.5}));
+  svg.appendChild(T(OX-70,OY-42,"PUSHES BACK  "+Flb(o.D),{fill:C.drag,"font-family":MONO,"font-size":13.5,"font-weight":700,"text-anchor":"end"}));
+  svg.appendChild(T(Dx-14,Ly+(up?-10:22),"TOTAL PUSH",{fill:C.res,"font-family":MONO,"font-size":13.5,"font-weight":700,"text-anchor":"end"}));
+  const IX=152,IY=344,IR=96,LEN2=IR*.86;
+  svg.appendChild(el("line",{x1:OX-6,y1:OY+6,x2:IX+IR*.72,y2:IY-IR*.72,stroke:"#33475B","stroke-width":1,"stroke-dasharray":"3 4"}));
+  svg.appendChild(el("circle",{cx:IX,cy:IY,r:IR,fill:"#0C121A",stroke:"#2C3E51","stroke-width":1.4}));
+  const cp=el("clipPath",{id:"ic"});cp.appendChild(el("circle",{cx:IX,cy:IY,r:IR}));
+  svg.querySelector("defs").appendChild(cp);
+  const ig=el("g",{"clip-path":"url(#ic)"});
+  ig.appendChild(el("rect",{x:IX,y:IY-IR,width:IR,height:2*IR,fill:C.no,opacity:.07}));
+  ig.appendChild(el("line",{x1:IX,y1:IY-IR,x2:IX,y2:IY+IR,stroke:"#41576D","stroke-width":1,"stroke-dasharray":"4 4"}));
+  ig.appendChild(el("line",{x1:IX-IR,y1:IY,x2:IX+IR,y2:IY,stroke:"#2A3B4C","stroke-width":1}));
+  ig.appendChild(el("path",{d:arcPath(IX,IY,LEN2*.52,up?-90:90,up?-90-o.tilt:90+o.tilt),fill:"none",stroke:C.res,"stroke-width":1.6}));
+  ig.appendChild(el("line",{x1:IX,y1:IY,x2:IX,y2:IY+(up?-LEN2:LEN2),stroke:"#44586C","stroke-width":1.2,"stroke-dasharray":"3 3"}));
+  svg.appendChild(ig);
+  arrow(svg,IX,IY,IX+(-o.D/o.R)*LEN2,IY+(o.L/o.R)*LEN2,C.res,3.6);
+  svg.appendChild(el("circle",{cx:IX,cy:IY,r:3.4,fill:"#0C121A",stroke:C.ink,"stroke-width":1.6}));
+  svg.appendChild(T(IX,IY-IR-12,"THE TOTAL PUSH, MAGNIFIED",{fill:C.dim,"font-family":MONO,"font-size":10,"font-weight":700,"letter-spacing":".12em","text-anchor":"middle"}));
+  svg.appendChild(T(IX,IY+IR+24,o.tilt.toFixed(1)+"° behind "+(up?"straight up":"straight down"),{fill:C.res,"font-family":MONO,"font-size":12.5,"text-anchor":"middle"}));
+  svg.appendChild(T(IX,IY+IR+42,"it leans back. it never leans forward.",{fill:C.dim,"font-family":MONO,"font-size":11.5,"text-anchor":"middle"}));
+ },
+ read:(o,c)=>[
+  {t:"Pushes down",n:Flb(Math.abs(o.L)),c:C.lift,s:(o.L<0?"Upwards — the wing is flipped. ":"")+"From this one wing, at "+num(c.v)+" mph."},
+  {t:"Pushes forwards",n:"0 lb",c:C.no,s:"Not at this speed. Not at any speed. Not at any wing angle. It also drags you back by "+Flb(o.D)+"."}],
+ rows:(o,c)=>[["Downforce",Flb(Math.abs(o.L))],["Drag",Flb(o.D)],["Forward force","0 lb"],
+   ["Efficiency L/D",o.ld.toFixed(2)],["Push angle behind vertical",o.tilt.toFixed(1)+"°"],
+   ["Power lost to drag",HPn(o.P)+" hp"],["Induced share of drag",(o.ind*100).toFixed(0)+" %"]],
+ verdict:(o,c)=>({k:"bad",txt:"The total push leans backwards by "+o.tilt.toFixed(1)+"°. Try every slider position — it never leans the other way."}),
+ eq:'<span class="c-l">L</span> = ½ρV²S·C<sub>L</sub>(α)&nbsp;&nbsp;<span class="c-d">D</span> = ½ρV²S·(C<sub>D0</sub>+k·C<sub>L</sub>²)&nbsp;&nbsp;⟹&nbsp;&nbsp;<span class="c-r">forward force</span> = −<span class="c-d">D</span> &lt; <span class="hl">0 for all α, all V</span>',
+ note:{plain:"Lift always acts at right angles to the way the air is flowing — <strong>not</strong> at right angles to the wing. So tilting the wing changes how hard the air pushes, never which way. Tilt it far enough the other way and it lifts the car instead, and the push still leans backwards.",
+       tech:"The intuition confuses two angles: lift is defined perpendicular to the oncoming flow, not to the chord line. Rotating the wing changes the magnitudes of L and D but not the force axes, and C<sub>D0</sub> &gt; 0 for any real body, so the forward component has no root."}
+},
+
+/* ===== 2 · LAND YACHT ===== */
+{
+ id:"land-yacht", cat:"works", title:"Land yacht",
+ kick:"A wing on wheels, angled so the wind's push has a component pointing where you want to go.",
+ esrc:"<b>The wind</b> — air moving relative to the ground.", stageH:510,
+ P:{m:600,Crr:0.015,Ss:6.0,CL:1.2,CD:0.15,hull:0.50},
+ controls:[
+  {id:"W",lab:"Wind speed",min:5,max:55,step:1,val:22,fmt:v=>num(v)+" mph"},
+  {id:"g",lab:"Angle to the wind",min:15,max:180,step:1,val:110,fmt:v=>v+"°",
+   hint:v=>v<45?"sailing into it":v<80?"close reach":v<115?"beam reach — the fast one":v<150?"broad reach":"straight downwind"}
+ ],
+ solve:function(c){
+  const P=this.P, gr=c.g*Math.PI/180, Wm=toMps(c.W);
+  const st=V2=>{
+    const ax=V2+Wm*Math.cos(gr), ay=Wm*Math.sin(gr);
+    const Va=Math.hypot(ax,ay), b=Math.atan2(ay,ax), q=.5*RHO*Va*Va;
+    const L=q*P.Ss*P.CL, D=q*P.Ss*P.CD;
+    return {Va:Va,b:b,L:L,D:D,F:L*Math.sin(b)-D*Math.cos(b)};
+  };
+  const res=V2=>P.Crr*P.m*G+.5*RHO*V2*V2*P.hull;
+  const f=V2=>st(V2).F-res(V2);
+  let Vv=0;
+  if(f(.4)>0){let hi=.4;while(hi<200&&f(hi)>0)hi+=2;Vv=hi>=200?200:bisect(f,.4,hi,70);}
+  const s=st(Vv);
+  const curve=[];
+  for(let g=5;g<=180;g+=3){
+    const g2=g*Math.PI/180;
+    const dr=V2=>{const ax=V2+Wm*Math.cos(g2),ay=Wm*Math.sin(g2),Va=Math.hypot(ax,ay),b2=Math.atan2(ay,ax),q=.5*RHO*Va*Va;
+      return q*P.Ss*P.CL*Math.sin(b2)-q*P.Ss*P.CD*Math.cos(b2)-res(V2);};
+    let v2=0; if(dr(.4)>0){let hi=.4;while(hi<200&&dr(hi)>0)hi+=2;v2=hi>=200?200:bisect(dr,.4,hi,50);}
+    curve.push([g,Wm>0?v2/Wm:0]);
+  }
+  return {V:Vv,Va:s.Va,beta:s.b*180/Math.PI,L:s.L,D:s.D,F:s.F,ratio:Wm>0?Vv/Wm:0,
+          bcrit:Math.atan2(P.CD,P.CL)*180/Math.PI,res:res(Vv),curve:curve};
+ },
+ draw:function(svg,c,o){
+  const cx=300,cy=232;
+  title(svg,40,32,"SEEN FROM ABOVE");
+  svg.appendChild(el("line",{x1:60,y1:cy,x2:540,y2:cy,stroke:"#2A3A4A","stroke-width":1,"stroke-dasharray":"6 6"}));
+  svg.appendChild(T(546,cy+4,"heading",{fill:C.dim,"font-family":MONO,"font-size":11}));
+  svg.appendChild(el("path",{d:"M"+(cx-70)+","+(cy-13)+" L"+(cx+50)+","+(cy-13)+" L"+(cx+88)+","+cy+" L"+(cx+50)+","+(cy+13)+" L"+(cx-70)+","+(cy+13)+" Z",
+    fill:"#22303F",stroke:"#33495F","stroke-width":1.2}));
+  [[-46,-30],[-46,30],[42,0]].forEach(p=>svg.appendChild(el("ellipse",{cx:cx+p[0],cy:cy+p[1],rx:15,ry:8,fill:"#141E28",stroke:"#2E4055","stroke-width":1.2})));
+  const gr=c.g*Math.PI/180, tux=Math.cos(gr), tuy=-Math.sin(gr);
+  const TX=cx+tux*152, TY=cy+tuy*152;
+  for(let i=-1;i<=1;i++){
+    const ox=-tuy*i*26, oy=tux*i*26;
+    arrow(svg,TX+ox+tux*44,TY+oy+tuy*44,TX+ox-tux*14,TY+oy-tuy*14,"#4E6478",1.8,{op:.75,head:3.6});
+  }
+  svg.appendChild(T(TX+(-tuy)*40+tux*4,TY+tux*40+tuy*4+4,"real wind",{fill:"#6C8299","font-family":MONO,"font-size":12,"text-anchor":"middle"}));
+  svg.appendChild(el("path",{d:arcPath(cx,cy,96,0,-c.g),fill:"none",stroke:"#4E6478","stroke-width":1.3,opacity:.7}));
+  const mp=polarPt(cx,cy,112,-c.g/2);
+  svg.appendChild(T(mp[0],mp[1]+4,c.g+"°",{fill:"#6C8299","font-family":MONO,"font-size":12,"font-weight":700,"text-anchor":"middle"}));
+  const aux=Math.cos(o.beta*Math.PI/180), auy=-Math.sin(o.beta*Math.PI/180);
+  arrow(svg,cx+aux*136,cy+auy*136,cx+aux*36,cy+auy*36,C.wind,2.4,{head:4});
+  svg.appendChild(T(cx+aux*146+8,cy+auy*146-8,"wind it feels: "+num(toMph(o.Va))+" mph",{fill:C.wind,"font-family":MONO,"font-size":12,"font-weight":700}));
+  const sc=118/Math.max(o.L,1), b=o.beta*Math.PI/180;
+  const fx=-aux, fy=-auy, lvx=Math.sin(b), lvy=Math.cos(b);
+  const Dx=cx+fx*o.D*sc, Dy=cy+fy*o.D*sc, Lx=cx+lvx*o.L*sc, Ly=cy+lvy*o.L*sc;
+  const Rx=cx+(fx*o.D+lvx*o.L)*sc, Ry=cy+(fy*o.D+lvy*o.L)*sc;
+  arrow(svg,cx,cy,Dx,Dy,C.drag,3);arrow(svg,cx,cy,Lx,Ly,C.lift,3);arrow(svg,cx,cy,Rx,Ry,C.res,4.4);
+  svg.appendChild(T(Lx+10,Ly+16,"sail lift",{fill:C.lift,"font-family":MONO,"font-size":12,"font-weight":700}));
+  svg.appendChild(el("line",{x1:Dx,y1:Dy,x2:cx-150,y2:cy+74,stroke:C.drag,"stroke-width":1,opacity:.45}));
+  svg.appendChild(T(cx-156,cy+78,"drag "+Flb(o.D),{fill:C.drag,"font-family":MONO,"font-size":12,"font-weight":700,"text-anchor":"end"}));
+  const nc=o.F>0?C.go:C.no;
+  svg.appendChild(el("rect",{x:Math.min(cx,Rx),y:cy-4,width:Math.abs(Rx-cx),height:8,fill:nc,opacity:.9,rx:1}));
+  arrow(svg,cx,cy-26,Rx,cy-26,nc,2.2,{head:4});
+  svg.appendChild(T((cx+Rx)/2,cy-36,"pushed along "+(o.F>0?"+":"−")+Flb(Math.abs(o.F)),{fill:nc,"font-family":MONO,"font-size":12,"font-weight":700,"text-anchor":"middle"}));
+  const px=760,py=246,PR=142;
+  const rmax=Math.max(2,Math.ceil(Math.max.apply(null,o.curve.map(p=>p[1]))+.5));
+  title(svg,600,32,"SPEED AT EVERY ANGLE","rings = multiples of the wind speed");
+  for(let i=1;i<=rmax;i++){
+    const r=PR*i/rmax;
+    svg.appendChild(el("circle",{cx:px,cy:py,r:r,fill:"none",stroke:C.grid,"stroke-width":1}));
+    svg.appendChild(T(px+4,py-r-3,"×"+i,{fill:C.dim,"font-family":MONO,"font-size":9.5}));
+  }
+  [0,45,90,135,180].forEach(g=>{
+    const p1=polarPt(px,py,PR,g-90);
+    svg.appendChild(el("line",{x1:px,y1:py,x2:p1[0],y2:p1[1],stroke:C.grid,"stroke-width":1}));
+    const lp=polarPt(px,py,PR+20,g-90);
+    svg.appendChild(T(lp[0],lp[1]+4,g+"°",{fill:C.dim,"font-family":MONO,"font-size":9.5,"text-anchor":"middle"}));
+  });
+  svg.appendChild(T(px,py-PR-28,"↑ INTO THE WIND",{fill:C.dim,"font-family":MONO,"font-size":10,"text-anchor":"middle","font-weight":700}));
+  svg.appendChild(T(px,py+PR+38,"↓ WITH THE WIND",{fill:C.dim,"font-family":MONO,"font-size":10,"text-anchor":"middle","font-weight":700}));
+  ["","-"].forEach(sg=>{
+    let d="";
+    o.curve.forEach((p,i)=>{
+      const pt=polarPt(px,py,PR*clamp(p[1],0,rmax)/rmax,(sg?-p[0]:p[0])-90);
+      d+=(i?"L":"M")+pt[0].toFixed(1)+","+pt[1].toFixed(1);
+    });
+    svg.appendChild(el("path",{d:d,fill:"none",stroke:C.go,"stroke-width":2.4,opacity:sg?"0.35":"1"}));
+  });
+  const cm=polarPt(px,py,PR*clamp(o.ratio,0,rmax)/rmax,c.g-90);
+  svg.appendChild(el("line",{x1:px,y1:py,x2:cm[0],y2:cm[1],stroke:C.go,"stroke-width":1.4,opacity:.5}));
+  svg.appendChild(el("circle",{cx:cm[0],cy:cm[1],r:6.5,fill:C.go,stroke:"#0A0E13","stroke-width":2}));
+  svg.appendChild(T(px,py+PR+66,o.ratio>=1?("× "+o.ratio.toFixed(2)+" the wind speed"):"can't get going at this angle",
+    {fill:o.ratio>=1?C.go:C.no,"font-family":MONO,"font-size":13.5,"font-weight":700,"text-anchor":"middle"}));
+ },
+ read:(o,c)=>[
+  {t:"How fast it goes",n:num(toMph(o.V))+" mph",c:o.ratio>1?C.go:C.no,
+   s:o.V>0?("That's "+o.ratio.toFixed(2)+"× the wind pushing it."):"This angle is inside the no-go zone."},
+  {t:"Wind it actually feels",n:num(toMph(o.Va))+" mph",c:C.wind,
+   s:"Arriving "+o.beta.toFixed(0)+"° off the bow — past the "+o.bcrit.toFixed(0)+"° break-even, so the sail drives."}],
+ rows:(o,c)=>[["Craft speed",num(toMph(o.V))+" mph"],["Speed ÷ wind speed",o.ratio.toFixed(2)],
+   ["Apparent wind",num(toMph(o.Va))+" mph"],["Apparent angle β",o.beta.toFixed(1)+"°"],
+   ["Break-even β",o.bcrit.toFixed(1)+"°"],["Sail lift",Flb(o.L)],["Sail drag",Flb(o.D)],
+   ["Net drive",Flb(o.F)],["Total resistance",Flb(o.res)]],
+ verdict:(o,c)=>({k:o.ratio>1?"good":"bad",txt:o.ratio>1
+   ?"It settles at "+o.ratio.toFixed(2)+"× the wind speed. It beats the wind because it isn't being blown — it's being lifted."
+   :"At this angle the wind it feels arrives inside the break-even angle, so the sail makes drag instead of drive. Every sailor calls this the no-go zone."}),
+ eq:'β = atan2( W·sin γ , V + W·cos γ )&nbsp;&nbsp;·&nbsp;&nbsp;drive = <span class="c-l">L</span>·sin β − <span class="c-d">D</span>·cos β<br>resistance = C<sub>rr</sub>mg + ½ρV²(C<sub>d</sub>A)<sub>body</sub>&nbsp;&nbsp;— solved numerically for <span class="hl">drive = resistance</span>',
+ note:{plain:"As the craft speeds up, the wind it feels swings towards the nose and gets <strong>stronger</strong>, so the sail pulls harder still. That loop only stops when rolling and body drag catch up — which is why a land yacht can run at several times the speed of the wind driving it. Richard Jenkins' <strong>Greenbird</strong> hit 126 mph on a dry lake in 2009.",
+       tech:"Speed-made-good exceeds W because the apparent wind vector Vₐ = V⃗ + W⃗ grows with V while β shrinks only slowly, so thrust ∝ Vₐ²·sin β keeps rising until the V² resistance term overtakes it. The no-go zone is exactly where β falls below atan(D/L). Sail C<sub>L</sub> = 1.2, C<sub>D</sub> = 0.15, 65 sq ft."}
+},
+
+/* ===== 3 · BLACKBIRD ===== */
+{
+ id:"blackbird", cat:"works", title:"Straight downwind, faster than the wind",
+ kick:"A cart with a big propeller geared to its wheels, running dead downwind and overtaking the very wind pushing it.",
+ esrc:"The gap between <b>two media</b> — air and ground.", stageH:770,
+ controls:[
+  {id:"e",lab:"How good the machine is",min:40,max:95,step:1,val:68,fmt:v=>v+"%",
+   hint:v=>v>90?"better than anything ever built":v>75?"very good":"ordinary propeller and gearing"},
+  {id:"W",lab:"Wind speed",min:5,max:45,step:1,val:22,fmt:v=>num(v)+" mph"}
+ ],
+ solve:c=>{
+  const e=c.e/100, dw=1/(1-e), up=e/(1-e), pts=[], ptsU=[];
+  for(let x=.30;x<=.95;x+=.005){pts.push([x,1/(1-x)]);ptsU.push([x,x/(1-x)]);}
+  return {e:e,dw:dw,up:up,vdw:dw*c.W,vup:up*c.W,pts:pts,ptsU:ptsU};
+ },
+ draw:(svg,c,o)=>{
+  function cart(x,y){
+    svg.appendChild(el("path",{d:"M"+(x-40)+","+y+" L"+(x+34)+","+y+" L"+(x+34)+","+(y-16)+" L"+(x-40)+","+(y-16)+" Z",
+      fill:"#22303F",stroke:"#33495F","stroke-width":1.2}));
+    [[-26,0],[20,0]].forEach(p=>svg.appendChild(el("circle",{cx:x+p[0],cy:y+9,r:9,fill:"#141E28",stroke:"#2E4055","stroke-width":1.4})));
+    svg.appendChild(el("ellipse",{cx:x-44,cy:y-24,rx:4,ry:34,fill:"#2C4155",stroke:"#4E6C8A","stroke-width":1}));
+  }
+  const yA=150,yB=380;
+  title(svg,40,34,"1 · WHAT A SPECTATOR SEES","it looks impossible");
+  svg.appendChild(el("line",{x1:40,y1:yA+34,x2:940,y2:yA+34,stroke:"#2A3A4A","stroke-width":1.5}));
+  for(let x=40;x<940;x+=26)svg.appendChild(el("line",{x1:x,y1:yA+34,x2:x-9,y2:yA+43,stroke:"#1C2836","stroke-width":1.4}));
+  for(let i=0;i<3;i++)arrow(svg,150,yA-70+i*20,240,yA-70+i*20,C.wind,1.8,{op:.6,head:3.6});
+  svg.appendChild(T(258,yA-56,"wind "+num(c.W)+" mph →",{fill:C.wind,"font-family":MONO,"font-size":12.5}));
+  cart(560,yA+34);
+  arrow(svg,600,yA-8,750,yA-8,C.go,3.4,{head:4});
+  svg.appendChild(T(762,yA-4,"cart "+num(o.vdw)+" mph  (× "+o.dw.toFixed(2)+")",{fill:C.go,"font-family":MONO,"font-size":13,"font-weight":700}));
+  svg.appendChild(T(40,yA+66,"the cart outruns the air that is pushing it. no sail can do this.",{fill:C.dim,"font-family":MONO,"font-size":12}));
+  title(svg,40,yB-106,"2 · NOW RIDE ALONG WITH THE WIND","the mystery disappears");
+  svg.appendChild(el("rect",{x:40,y:yB-84,width:900,height:62,fill:C.wind,opacity:.05,rx:6}));
+  svg.appendChild(T(54,yB-58,"the air is now STILL",{fill:C.wind,"font-family":MONO,"font-size":12,"font-weight":700}));
+  svg.appendChild(el("line",{x1:40,y1:yB+34,x2:940,y2:yB+34,stroke:"#2A3A4A","stroke-width":1.5}));
+  for(let x=40;x<940;x+=26)svg.appendChild(el("line",{x1:x,y1:yB+34,x2:x-9,y2:yB+43,stroke:"#1C2836","stroke-width":1.4}));
+  cart(470,yB+34);
+  arrow(svg,510,yB-4,606,yB-4,C.go,3,{head:4});
+  svg.appendChild(T(618,yB,"cart "+num(o.vdw-c.W)+" mph through still air",{fill:C.go,"font-family":MONO,"font-size":12.5,"font-weight":700}));
+  arrow(svg,300,yB+64,140,yB+64,C.res,3,{head:4});
+  svg.appendChild(T(312,yB+68,"ground rushing past at "+num(o.vdw)+" mph — the fast one now",{fill:C.res,"font-family":MONO,"font-size":12.5,"font-weight":700}));
+  svg.appendChild(T(40,yB+100,"the wheels take power from the fast-moving ground; the propeller spends it on the still air.",
+    {fill:C.dim,"font-family":MONO,"font-size":12}));
+  title(svg,140,yB+152,"HOW THE SPEED RATIO DEPENDS ON THAT ONE NUMBER","vertical axis: multiples of the wind speed");
+  plot(svg,{x0:140,y0:yB+190,w:700,h:160,xdom:[.30,.95],ydom:[0,8],nx:4,ny:4,
+    xlab:"how good the machine is",yfmt:v=>"×"+v.toFixed(0),xfmt:v=>(v*100).toFixed(0)+"%",
+    hlines:[{v:2.8,color:C.dim,lab:"Blackbird's measured ×2.8",op:.55,at:"left",labDy:-8}],
+    series:[{pts:o.pts,color:C.go,w:2.6,lab:"downwind",labAt:112,labAnchor:"end",labDx:-10,labDy:-16},
+            {pts:o.ptsU,color:C.lift,w:2.4,dash:"6 4",lab:"upwind",labAt:126,labAnchor:"end",labDx:-6,labDy:30}],
+    marks:[{x:o.e,y:o.dw,color:C.go,lab:"×"+o.dw.toFixed(2),dx:-11,dy:-12,anchor:"end"},
+           {x:o.e,y:o.up,color:C.lift,r:5,lab:"×"+o.up.toFixed(2),dx:-11,dy:18,anchor:"end"}]});
+ },
+ read:(o,c)=>[
+  {t:"Straight downwind",n:num(o.vdw)+" mph",c:C.go,s:"That's "+o.dw.toFixed(2)+"× the wind. Blackbird's certified run was ×2.8."},
+  {t:"Straight upwind",n:num(o.vup)+" mph",c:C.lift,s:"Same machine, propeller run backwards as a turbine. Blackbird managed ×2.1."}],
+ rows:(o,c)=>[["Machine efficiency η",(o.e*100).toFixed(0)+" %"],["Downwind ratio 1/(1−η)",o.dw.toFixed(2)],
+   ["Upwind ratio η/(1−η)",o.up.toFixed(2)],["Downwind speed",num(o.vdw)+" mph"],
+   ["Airspeed over the cart",num(o.vdw-c.W)+" mph"],["Blackbird, downwind","×2.80"],["Blackbird, upwind","×2.10"]],
+ verdict:(o,c)=>({k:"good",txt:"At "+(o.e*100).toFixed(0)+"% efficiency it tops out at "+o.dw.toFixed(2)+"× the wind. Push the efficiency towards 100% and the ceiling runs away — which is exactly why this isn't free energy. It's a very good gearbox between two media."}),
+ eq:'in the air frame: &nbsp;<span class="c-g">T</span>·(V−W) = η·<span class="c-r">F<sub>wheel</sub></span>·V,&nbsp; and T ≈ F<sub>wheel</sub> in steady state<br>⟹&nbsp;<span class="hl">V/W = 1/(1−η)</span> downwind&nbsp;&nbsp;·&nbsp;&nbsp;<span class="hl">V/W = η/(1−η)</span> upwind',
+ note:{plain:"Ride along with the wind and the paradox evaporates. In that view the air is perfectly still and it's the <strong>ground</strong> tearing past underneath. The wheels are now the sail, harvesting from the fast-moving ground, and the propeller just shoves against still air. A racecar has nothing like this: on a calm day the air and the ground aren't moving relative to each other at all.",
+       tech:"In the air frame the cart advances at u = V−W while the ground moves at −W. The drivetrain extracts F·V at the wheel contact and the propeller delivers T·u to the air; setting T ≈ F gives u/V = η directly. The apparent paradox comes from insisting on the ground frame, where the wheel force appears to do no work. NALSA certified ×2.8 downwind on 2 July 2010 and ×2.1 upwind in 2012."}
+},
+
+/* ===== 4 · DYNAMIC SOARING ===== */
+{
+ id:"dynamic-soaring", cat:"works", title:"Dynamic soaring",
+ kick:"Dive repeatedly from fast-moving air into slow-moving air and back, banking a little energy on every crossing.",
+ esrc:"The <b>gap between two layers</b> of air moving at different speeds.", stageH:500,
+ K:0.082, N:8,
+ controls:[
+  {id:"dw",lab:"Wind difference between the layers",min:10,max:90,step:1,val:56,fmt:v=>num(v)+" mph",
+   hint:v=>v<25?"gentle — an ocean swell":v<50?"a decent ridge":"a hard mountain rotor"},
+  {id:"ld",lab:"How slippery the glider is",min:10,max:60,step:1,val:30,fmt:v=>v.toFixed(0)+" : 1",
+   hint:v=>v<20?"a brick":v<38?"a competition sailplane":"exotic"}
+ ],
+ solve:function(c){
+  const dwm=toMps(c.dw);
+  const V=.5*this.K*dwm*c.ld*Math.sqrt(this.N*this.N-1);
+  return {V:V,R:V*V/(G*Math.sqrt(this.N*this.N-1))};
+ },
+ draw:function(svg,c,o){
+  const yS=210;
+  svg.appendChild(el("rect",{x:40,y:40,width:900,height:yS-40,fill:C.wind,opacity:.07,rx:6}));
+  svg.appendChild(el("line",{x1:40,y1:yS,x2:940,y2:yS,stroke:"#3A5066","stroke-width":1.4,"stroke-dasharray":"6 5"}));
+  for(let i=0;i<5;i++)arrow(svg,90+i*175,72+(i%2)*26,208+i*175,72+(i%2)*26,C.wind,2,{op:.75,head:3.6});
+  for(let i=0;i<5;i++)arrow(svg,110+i*175,yS+44+(i%2)*22,140+i*175,yS+44+(i%2)*22,C.wind,1.6,{op:.4,head:3.4});
+  svg.appendChild(T(54,64,"FAST AIR  ·  "+num(c.dw)+" mph",{fill:C.wind,"font-family":MONO,"font-size":12,"font-weight":700}));
+  svg.appendChild(T(54,yS+26,"SLOW AIR  ·  nearly still",{fill:C.dim,"font-family":MONO,"font-size":12,"font-weight":700}));
+  const lx=490,ly=yS,rx=180,ry=112;
+  svg.appendChild(el("ellipse",{cx:lx,cy:ly,rx:rx,ry:ry,fill:"none",stroke:C.res,"stroke-width":2.6,transform:"rotate(-18 "+lx+" "+ly+")"}));
+  [[lx+rx*.72,ly-ry*.60,"1 · climb into the fast air","+ speed","start"],
+   [lx-rx*.10,ly-ry*.98,"2 · turn downwind up top","+ speed","start"],
+   [lx-rx*.86,ly+ry*.48,"3 · dive back down","","end"],
+   [lx+rx*.10,ly+ry*.98,"4 · turn upwind below","","start"]].forEach(p=>{
+    svg.appendChild(el("circle",{cx:p[0],cy:p[1],r:6,fill:C.res,stroke:"#0A0E13","stroke-width":2}));
+    const dx=p[4]==="end"?-12:12;
+    svg.appendChild(T(p[0]+dx,p[1]-4,p[2],{fill:C.ink,"font-family":MONO,"font-size":11.5,"font-weight":700,"text-anchor":p[4]}));
+    if(p[3])svg.appendChild(T(p[0]+dx,p[1]+13,p[3],{fill:C.go,"font-family":MONO,"font-size":11,"text-anchor":p[4]}));
+  });
+  arrow(svg,lx+rx*.86,ly-ry*.10,lx+rx*.80,ly-ry*.44,C.res,2.6,{head:4});
+  const y0=420;
+  title(svg,40,y0-30,"WHAT IT GAINS EACH LAP vs WHAT DRAG TAKES BACK");
+  bars(svg,{x0:330,w:470,y0:y0,gap:46,max:1.12,items:[
+    {lab:"picked up crossing the layers",v:1,color:C.go,txt:"balanced"},
+    {lab:"paid away as drag",v:1,color:C.drag,txt:"at "+num(toMph(o.V))+" mph"}]});
+  svg.appendChild(T(330,y0+76,"the two match at exactly one speed — that's where it settles",{fill:C.mute,"font-family":MONO,"font-size":12}));
+ },
+ read:(o,c)=>[
+  {t:"Speed it settles at",n:num(toMph(o.V))+" mph",c:C.go,s:"With no engine of any kind. The record for a radio-controlled glider is 548 mph."},
+  {t:"Turn it has to fly",n:LEN(o.R)+" radius",c:C.res,s:"At 8 g. Tighter turns mean a shorter path and less drag per lap."}],
+ rows:(o,c)=>[["Settling airspeed",num(toMph(o.V))+" mph"],["Wind difference",num(c.dw)+" mph"],
+   ["Glider L/D",c.ld.toFixed(0)+" : 1"],["Load factor (fixed)","8 g"],["Turn radius",LEN(o.R)],
+   ["Extraction factor k","0.082 (calibrated)"]],
+ verdict:(o,c)=>({k:o.V>25?"good":"warn",txt:"It settles at "+num(toMph(o.V))+" mph. Shear and slipperiness multiply together, so a very clean glider in a hard shear layer goes absurdly fast — with no engine at all."}),
+ eq:'gain per lap ≈ 2·m·V·ΔW·k&nbsp;&nbsp;·&nbsp;&nbsp;drag loss per lap = (mg/(L/D))·s,&nbsp; s ≈ 4R,&nbsp; R = V²/(g√(n²−1))<br>setting them equal:&nbsp; <span class="hl">V = ½·k·ΔW·(L/D)·√(n²−1)</span>&nbsp;&nbsp;<span class="c-n">k = 0.082, calibrated to the 548 mph record</span>',
+ note:{plain:"It's a ratchet. Climbing into the fast layer, the glider meets air already rushing at it — free speed. Turn at the top, dive back into the slow layer, turn again at the bottom, and every crossing hands over another slice. Drag steadily eats the winnings, and where the two rates match is the speed it settles at. Albatrosses cross oceans this way, barely flapping.",
+       tech:"Each shear crossing changes the inertial frame the glider is flying in, converting part of ΔW into airspeed. Gain is linear in V, drag loss quadratic through the turn radius, so a unique equilibrium exists. Rayleigh's 1883 criterion is the ancestor of this balance; the lumped factor k absorbs geometry and turn losses."}
+},
+
+/* ===== 5 · DRAFTING ===== */
+{
+ id:"drafting", cat:"works", title:"Drafting — riding the tow",
+ kick:"Sit in the hole the car ahead punched through the air, and you meet a much gentler headwind.",
+ esrc:"<b>The car in front</b>, and its fuel bill.", stageH:480,
+ controls:[
+  {id:"gap",lab:"Gap to the car ahead",min:0.2,max:8,step:.1,val:1,fmt:v=>v.toFixed(1)+" car lengths",
+   hint:v=>v<.6?"practically touching":v<1.6?"a proper tow":v<3.5?"loose tow":"out of the wake"},
+  {id:"v",lab:"Speed",min:90,max:230,step:5,val:185,fmt:v=>num(v)+" mph"}
+ ],
+ solve:c=>{
+  const f=.20*Math.exp(-c.gap/2), v=toMps(c.v), q=.5*RHO*v*v;
+  const Da=q*CAR.CdA, Dt=Da*(1-f)*(1-f);
+  return {f:f,Da:Da,Dt:Dt,saved:Da-Dt,Ps:(Da-Dt)*v,pct:(1-(1-f)*(1-f))*100,
+          DFa:q*CAR.ClA,DFt:q*CAR.ClA*(1-f)*(1-f)};
+ },
+ draw:(svg,c,o)=>{
+  const gy=220, lead=760, len=150;
+  const foll=lead-len-clamp(c.gap*len*.62,26,430);
+  const spread=52+c.gap*10;
+  svg.appendChild(el("path",{d:"M"+(lead-len)+","+(gy-26)+" L"+(lead-len-470)+","+(gy-spread)+" L"+(lead-len-470)+","+(gy+spread)+" L"+(lead-len)+","+(gy+26)+" Z",
+    fill:C.wind,opacity:.10}));
+  svg.appendChild(T(200,gy-spread-16,"slipstream — this air is already moving forwards",{fill:C.wind,"font-family":MONO,"font-size":12,"font-weight":700}));
+  svg.appendChild(el("line",{x1:40,y1:gy+58,x2:940,y2:gy+58,stroke:"#2A3A4A","stroke-width":1.5}));
+  function car(x,dim){
+    const g=el("g",{opacity:dim?.45:1});
+    g.appendChild(el("path",{d:"M"+x+","+(gy+34)+" L"+x+","+(gy+8)+" L"+(x+42)+","+(gy+2)+" L"+(x+72)+","+(gy-14)+" L"+(x+96)+","+(gy-18)+
+      " L"+(x+118)+","+(gy-8)+" L"+(x+150)+","+(gy-2)+" L"+(x+150)+","+(gy+34)+" Z",fill:"#243444",stroke:"#31465B","stroke-width":1.2}));
+    [[x+26,gy+36],[x+126,gy+36]].forEach(p=>g.appendChild(el("circle",{cx:p[0],cy:p[1],r:22,fill:"#131C26",stroke:"#2E4055","stroke-width":1.6})));
+    g.appendChild(el("rect",{x:x-4,y:gy-26,width:8,height:34,fill:"#2C4155"}));
+    svg.appendChild(g);
+  }
+  car(lead-len,true);car(foll,false);
+  svg.appendChild(T(lead-len+75,gy-68,"car ahead",{fill:C.dim,"font-family":MONO,"font-size":11.5,"text-anchor":"middle"}));
+  svg.appendChild(T(foll+75,gy+84,"you",{fill:C.ink,"font-family":MONO,"font-size":12,"text-anchor":"middle","font-weight":700}));
+  svg.appendChild(el("line",{x1:foll+150,y1:gy+52,x2:lead-len,y2:gy+52,stroke:C.res,"stroke-width":1.2,"stroke-dasharray":"4 4"}));
+  const y0=346;
+  title(svg,40,y0-30,"WHAT THE TOW GIVES YOU, AND WHAT IT TAKES");
+  bars(svg,{x0:290,w:520,y0:y0,gap:58,max:Math.max(o.Da,1),items:[
+    {lab:"drag on your own",v:o.Da,color:"#3E5468",txt:Flb(o.Da)},
+    {lab:"drag in the tow",v:o.Dt,color:C.go,txt:Flb(o.Dt)+"   −"+o.pct.toFixed(0)+"%"}]});
+  svg.appendChild(T(290,y0+92,"that's "+HPn(o.Ps)+" hp handed to you free — but downforce drops by the same "+o.pct.toFixed(0)+"%, so the corners get worse.",
+    {fill:C.go,"font-family":MONO,"font-size":12.5,"font-weight":700}));
+ },
+ read:(o,c)=>[
+  {t:"Free horsepower",n:HPn(o.Ps)+" hp",c:C.go,s:Flb(o.saved)+" of resistance simply removed. The car ahead is making it for you."},
+  {t:"Grip you give up",n:"−"+o.pct.toFixed(0)+"%",c:C.no,s:"The same thinned-out air can't press your wings down either. Fast on the straight, hopeless in the corner."}],
+ rows:(o,c)=>[["Wake deficit",(o.f*100).toFixed(1)+" %"],["Drag, clean air",Flb(o.Da)],["Drag, in the tow",Flb(o.Dt)],
+   ["Drag saved",Flb(o.saved)],["Power saved",HPn(o.Ps)+" hp"],["Downforce, clean",Flb(o.DFa)],["Downforce, in the tow",Flb(o.DFt)]],
+ verdict:(o,c)=>({k:"good",txt:"Free forward force, and it passes the energy test cleanly — the energy is real, it just isn't yours. This is why the endgame of a race is a chess match."}),
+ eq:'wake deficit&nbsp; f = 0.20·e<sup>−gap/2</sup>&nbsp;&nbsp;⟹&nbsp; the air you meet is only V(1−f)<br><span class="c-d">drag</span> and <span class="c-l">downforce</span> both scale by <span class="hl">(1−f)²</span> — you cannot have one without the other',
+ note:{plain:"The car ahead has already shoved the air aside and dragged some of it along, so it hits you softer. Very close in, the low-pressure pocket behind it will even tug you forwards. What you lose is grip — thinner air can't press your wings down either. In F1 a tow is worth around half a second a lap at Monza.",
+       tech:"The momentum deficit in the wake reduces the trailing car's freestream by (1−f), and since both drag and downforce scale with q ∝ V², both drop as (1−f)². That coupling is the whole strategic tension of the tow, and what modern regulations try to rebalance."}
+},
+
+/* ===== 6 · JETS ===== */
+{
+ id:"jets", cat:"works", title:"Jets and rockets",
+ kick:"Skip the tyres entirely and throw mass out of the back. Honest thrust, no cleverness.",
+ esrc:"<b>Fuel on board.</b> You carry the energy with you.", stageH:500,
+ PW:1000*745.7,
+ controls:[
+  {id:"T",lab:"Jet thrust",min:2000,max:70000,step:1000,val:50000,fmt:v=>num(v)+" lb",
+   hint:v=>v>=45000?"Thrust SSC territory — two Rolls-Royce turbofans":v>18000?"a fighter on reheat":"a small turbojet"},
+  {id:"cda",lab:"How slippery it is",min:10,max:65,step:1,val:34,fmt:v=>v+" sq ft",
+   hint:v=>v<18?"needle-shaped":v<40?"a 54-foot land-speed car":"blunt"}
+ ],
+ solve:function(c){
+  const T=toN(c.T), cda=toM2(c.cda), P=this.PW;
+  const drag=v=>.5*RHO*v*v*cda;
+  const vJet=Math.sqrt(2*T/(RHO*cda));
+  const trac=v=>CAR.mu*(CAR.mN+.5*RHO*v*v*CAR.ClA);
+  const wheel=v=>Math.min(P/Math.max(v,1),trac(v));
+  const vWheel=bisect(v=>wheel(v)-.5*RHO*v*v*CAR.CdA,5,200,60);
+  const S=[],Sd=[],Sw=[];
+  for(let mv=10;mv<=850;mv+=10){const v=toMps(mv);S.push([mv,c.T]);Sd.push([mv,toLb(drag(v))]);Sw.push([mv,toLb(wheel(v))]);}
+  return {T:T,vJet:vJet,vWheel:vWheel,S:S,Sd:Sd,Sw:Sw,Pjet:T*vJet};
+ },
+ draw:(svg,c,o)=>{
+  title(svg,96,32,"HOW HARD YOU CAN PUSH, AT EVERY SPEED","top speed is where your push meets the air's resistance");
+  const ytop=Math.max(Math.ceil(c.T*1.15/10000)*10000,20000);
+  plot(svg,{x0:96,y0:74,w:780,h:330,xdom:[0,850],ydom:[0,ytop],nx:4,ny:4,
+    xlab:"speed  (mph)",yfmt:v=>num(v/1000)+"k lb",xfmt:v=>num(v),
+    series:[
+     {pts:o.S,color:C.go,w:2.6,lab:"jet thrust — never fades",labAt:16,labDy:-12},
+     {pts:o.Sd,color:C.drag,w:2.6,lab:"air resistance",labAt:62,labAnchor:"end",labDx:-8},
+     {pts:o.Sw,color:C.lift,w:2.4,dash:"6 4",lab:"what wheels can manage — it collapses",labAt:52,labDy:-14}],
+    marks:[{x:toMph(o.vJet),y:c.T,color:C.go,lab:num(toMph(o.vJet))+" mph",dx:-14,anchor:"end",dy:-14},
+           {x:toMph(o.vWheel),y:toLb(.5*RHO*o.vWheel*o.vWheel*CAR.CdA),color:C.lift,r:5,lab:num(toMph(o.vWheel))+" mph",dx:-12,anchor:"end",dy:20}]});
+  svg.appendChild(T(96,472,"the wheel-driven car runs out because power ÷ speed shrinks. the jet doesn't care how fast you already are.",
+    {fill:C.dim,"font-family":MONO,"font-size":12}));
+ },
+ read:(o,c)=>[
+  {t:"Jet top speed",n:num(toMph(o.vJet))+" mph",c:C.go,s:"Thrust SSC did 763 mph in 1997 — the first supersonic land speed record."},
+  {t:"Wheel-driven top speed",n:num(toMph(o.vWheel))+" mph",c:C.lift,s:"Same air, same shape, 1,000 hp at the wheels. The tyres and the power curve stop it."}],
+ rows:(o,c)=>[["Thrust",num(c.T)+" lb"],["Jet top speed",num(toMph(o.vJet))+" mph"],
+   ["Wheel-driven top speed",num(toMph(o.vWheel))+" mph"],["Power at top speed",HPn(o.Pjet)+" hp"],
+   ["Wheel power (fixed)","1,000 hp"],["Thrust SSC, 1997","763 mph"]],
+ verdict:(o,c)=>({k:"good",txt:"Real forward force, honestly obtained — you brought the energy with you. Note the inversion: land-speed cars run almost no downforce, because they don't need grip. Their aero problem is fighting lift."}),
+ eq:'jet: <span class="c-g">T</span> is constant&nbsp;⟹&nbsp;V<sub>max</sub> solves T = ½ρC<sub>d</sub>A·V²<br>wheels: <span class="c-l">F</span> = min( P/V , μ(mg + ½ρC<sub>L</sub>A·V²) ) — the P/V term collapses at speed',
+ note:{plain:"A wheel-driven car has a problem that gets worse the faster it goes: for a fixed engine, the push you can make is power divided by speed, so it withers away exactly when you need it. A jet's thrust is flat, so the only thing that ever stops it is air resistance.",
+       tech:"Wheel thrust is bounded by both the power hyperbola P/V and the friction ceiling μ(mg+F_down). A reaction engine escapes both, which is why every land-speed record above roughly 400 mph has been set by thrust rather than traction."}
+},
+
+/* ===== 7 · ENERGY RECOVERY ===== */
+{
+ id:"energy-recovery", cat:"works", title:"Recovering what you already spent",
+ kick:"Every time you brake, the car's motion turns into waste heat in the discs. Catch it instead and spend it again.",
+ esrc:"<b>Braking energy</b> that was going to be thrown away anyway.", stageH:440,
+ V2:62, TB:2.5,
+ controls:[
+  {id:"v1",lab:"Speed into the braking zone",min:110,max:230,step:5,val:205,fmt:v=>num(v)+" mph",
+   hint:()=>"down to 62 mph, over 2.5 seconds"},
+  {id:"cap",lab:"How much the system may take",min:50,max:700,step:10,val:470,fmt:v=>num(v)+" hp",
+   hint:v=>v>=460?"F1's 2026 limit":v>=160?"F1's 2014–2025 limit":"road-car hybrid"}
+ ],
+ solve:function(c){
+  const u1=toMps(c.v1), u2=toMps(this.V2), m=CAR.mN/G;
+  const dKE=.5*m*Math.max(0,u1*u1-u2*u2);
+  const Pavg=dKE/this.TB;
+  const capW=c.cap*745.7;
+  const rec=Math.min(dKE,capW*this.TB);
+  return {dKE:dKE,Pavg:Pavg,capW:capW,rec:rec,heat:dKE-rec,
+          pct:dKE>0?rec/dKE*100:0,deploy:rec/capW,limited:capW<Pavg};
+ },
+ draw:function(svg,c,o){
+  title(svg,40,34,"WHERE THE ENERGY OF ONE BIG STOP GOES","measured as horsepower, over the 2.5 seconds you're on the brakes");
+  const y=bars(svg,{x0:330,w:520,y0:110,gap:80,max:o.Pavg,items:[
+    {lab:"the brakes are absorbing",sub:num(c.v1)+" → 62 mph",v:o.Pavg,color:"#3E5468",txt:HPn(o.Pavg)+" hp"},
+    {lab:"the system may take",sub:"regulated limit",v:Math.min(o.capW,o.Pavg),color:C.go,txt:num(c.cap)+" hp   ("+o.pct.toFixed(0)+"% of it)"},
+    {lab:"lost as red-hot brakes",v:o.Pavg-Math.min(o.capW,o.Pavg),color:C.drag,txt:HPn(o.Pavg-Math.min(o.capW,o.Pavg))+" hp"}]});
+  svg.appendChild(T(330,y+12,o.limited
+    ?"the brakes are absorbing far more than the system is allowed to catch — so most of it still becomes heat."
+    :"the limit is above the braking power, so all of it is caught.",
+    {fill:o.limited?C.warn:C.go,"font-family":MONO,"font-size":12.5,"font-weight":700}));
+  svg.appendChild(T(330,y+36,"what you keep buys "+o.deploy.toFixed(1)+" seconds of full "+num(c.cap)+" hp boost on the next straight.",
+    {fill:C.go,"font-family":MONO,"font-size":12.5}));
+ },
+ read:(o,c)=>[
+  {t:"You keep",n:o.pct.toFixed(0)+"%",c:C.go,s:"The limit isn't the physics — it's the "+num(c.cap)+" hp cap on how fast you're allowed to take it."},
+  {t:"Which buys you",n:o.deploy.toFixed(1)+" s",c:C.res,s:"of full-power electric boost on the following straight."}],
+ rows:(o,c)=>[["Braking power",HPn(o.Pavg)+" hp"],["Recovery limit",num(c.cap)+" hp"],
+   ["Fraction kept",o.pct.toFixed(1)+" %"],["Wasted as heat",HPn(o.Pavg-Math.min(o.capW,o.Pavg))+" hp"],
+   ["Boost time at the limit",o.deploy.toFixed(2)+" s"],["Braking duration (fixed)","2.5 s"],["Exit speed (fixed)","62 mph"]],
+ verdict:(o,c)=>({k:"good",txt:"This is the honest engineering answer. Not glamorous like a sail, but it's the only item on the whole list that reliably gives a racecar real extra forward force on a windless day."}),
+ eq:'energy shed = ½m(V₁² − V₂²)&nbsp;&nbsp;·&nbsp;&nbsp;kept = min( that , <span class="c-g">P<sub>limit</sub></span> × t<sub>brake</sub> )<br>the binding constraint is almost always <span class="hl">the power limit</span>, not the energy available',
+ note:{plain:"A racecar shedding 140 mph is disposing of a shocking amount of energy in about two seconds. The recovery system can only sip at it, because there's a hard ceiling on how fast it may take power out. Most still goes out as heat — but the slice you keep comes back as real forward force. F1's 2026 cars raised that ceiling from 160 hp to 470 hp.",
+       tech:"Because braking power dwarfs the recovery cap, the system is duty-cycle limited rather than energy limited. That's why the 2026 change from 160 hp to 470 hp matters far more than any efficiency gain: it directly multiplies the captured fraction."}
+},
+
+/* ===== 8 · DRAG DELETION ===== */
+{
+ id:"drag-deletion", cat:"works", title:"Deleting drag instead of adding thrust",
+ kick:"If you can't add 100 lb of push, take 100 lb of resistance away. The car cannot tell the difference.",
+ esrc:"<b>Not needing the energy</b> in the first place.", stageH:490,
+ PW:1000*745.7,
+ controls:[
+  {id:"L",lab:"Length of the straight",min:1000,max:4500,step:100,val:3000,fmt:v=>num(v)+" ft",
+   hint:v=>v<1800?"a short chute":v<3300?"a proper straight":"Monza or Baku"},
+  {id:"r",lab:"Drag removed",min:0,max:25,step:1,val:12,fmt:v=>v+"%",
+   hint:v=>v<6?"a trim tweak":v<16?"DRS — rear flap open":"a fully stalled wing"}
+ ],
+ solve:function(c){
+  const Lm=toM(c.L), P=this.PW, m=CAR.mN/G;
+  const run=cda=>{
+    let v=toMps(95),x=0,t=0;const dt=.004,tr=[];
+    while(x<Lm&&t<60){
+      const F=Math.min(P/Math.max(v,1),CAR.mu*(CAR.mN+.5*RHO*v*v*CAR.ClA));
+      v+=((F-.5*RHO*v*v*cda)/m)*dt; x+=v*dt; t+=dt;
+      if(!tr.length||x-toM(tr[tr.length-1][0])>3)tr.push([toFt(x),toMph(v)]);
+    }
+    return {t:t,v:v,tr:tr};
+  };
+  const A=run(CAR.CdA), B=run(CAR.CdA*(1-c.r/100));
+  const vTop=Math.max(A.v,B.v);
+  const del=.5*RHO*vTop*vTop*CAR.CdA*(c.r/100);
+  return {A:A,B:B,dt:A.t-B.t,dv:toMph(B.v-A.v),del:del};
+ },
+ draw:(svg,c,o)=>{
+  title(svg,96,32,"HOW FAST YOU'RE GOING, ALL THE WAY DOWN THE STRAIGHT");
+  const vmax=Math.max(toMph(o.A.v),toMph(o.B.v))*1.05;
+  plot(svg,{x0:96,y0:66,w:780,h:300,xdom:[0,c.L],ydom:[90,vmax],nx:4,ny:4,
+    xlab:"distance down the straight  (ft)",yfmt:v=>num(v)+" mph",xfmt:v=>num(v),
+    series:[{pts:o.A.tr,color:"#5C7288",w:2.4,dash:"6 4",lab:"flap shut",labAnchor:"end",labDx:-8,labDy:18},
+            {pts:o.B.tr,color:C.go,w:2.8,lab:"flap open",labAnchor:"end",labDx:-8,labDy:-12}]});
+  svg.appendChild(T(96,440,"you arrive "+o.dv.toFixed(1)+" mph faster, and "+Math.abs(o.dt).toFixed(2)+" seconds earlier",
+    {fill:C.go,"font-family":MONO,"font-size":13.5,"font-weight":700}));
+  svg.appendChild(T(96,466,"taking "+Flb(o.del)+" of resistance away does exactly what adding "+Flb(o.del)+" of push would do.",
+    {fill:C.dim,"font-family":MONO,"font-size":12}));
+ },
+ read:(o,c)=>[
+  {t:"Time gained",n:Math.abs(o.dt).toFixed(2)+" s",c:C.go,s:"Down one straight. Over a lap with three of them, that's most of a tenth."},
+  {t:"Same as adding",n:Flb(o.del)+" of push",c:C.res,s:"Deleting this much drag is arithmetically identical to bolting on this much thrust."}],
+ rows:(o,c)=>[["Time, flap shut",o.A.t.toFixed(2)+" s"],["Time, flap open",o.B.t.toFixed(2)+" s"],
+   ["Time gained",Math.abs(o.dt).toFixed(3)+" s"],["Exit speed, shut",num(toMph(o.A.v))+" mph"],
+   ["Exit speed, open",num(toMph(o.B.v))+" mph"],["Extra speed",o.dv.toFixed(2)+" mph"],
+   ["Drag deleted at top speed",Flb(o.del)],["Engine power (fixed)","1,000 hp"]],
+ verdict:(o,c)=>({k:"good",txt:"The honest answer to 'how do I get more forward force out of aerodynamics'. You don't. You get out of your own way — and it works exactly as well."}),
+ eq:'m·dV/dt = <span class="c-g">thrust</span> − <span class="c-d">½ρC<sub>d</sub>A·V²</span>&nbsp;&nbsp;— only the <span class="hl">difference</span> appears<br>so removing drag and adding thrust are the same equation',
+ note:{plain:"Almost a trick, but completely real. The car only ever feels push minus resistance, and nothing in its motion can tell 100 lb of extra engine from 100 lb of drag that stopped existing. Removing drag is often far easier than making power. DRS is worth roughly 7 mph down a straight.",
+       tech:"DRS opens a slot in the rear wing to stall the upper element; McLaren's 2010 F-duct did the same via a channel the driver blocked with a knee. Both delete C_dA at the cost of C_LA, which is why they're only permitted where downforce isn't needed."}
+},
+
+/* ===== 9 · REGEN SUSPENSION ===== */
+{
+ id:"regen-suspension", cat:"marginal", title:"Regenerative suspension",
+ kick:"Dampers that generate electricity as the wheels move over bumps — the one idea here that genuinely touches downforce.",
+ esrc:"<b>Bumps</b> in the road surface.", stageH:450,
+ EG:0.6,
+ controls:[
+  {id:"vr",lab:"How rough the road is",min:0.5,max:16,step:.5,val:6,fmt:v=>v.toFixed(1)+" in/s",
+   hint:v=>v<2.5?"a billiard-smooth racetrack":v<8?"a decent public road":"broken tarmac"},
+  {id:"cd",lab:"Damper firmness",min:30,max:400,step:5,val:205,fmt:v=>num(v)+" lb·s/ft",
+   hint:v=>v<100?"soft":v<270?"typical":"very stiff"}
+ ],
+ solve:function(c){
+  const vms=c.vr*0.0254, cSI=c.cd*14.5939;
+  const per=this.EG*cSI*vms*vms, tot=per*4, carP=1000*745.7;
+  return {per:per,tot:tot,carP:carP,pct:tot/carP*100};
+ },
+ draw:function(svg,c,o){
+  title(svg,40,34,"HOW MUCH ELECTRICITY THE BUMPS ARE WORTH");
+  let d="M40,140", seed=1;
+  for(let x=40;x<=940;x+=6){seed=(seed*9301+49297)%233280;d+="L"+x+","+(140+(seed/233280-.5)*c.vr*22).toFixed(1);}
+  svg.appendChild(el("path",{d:d,fill:"none",stroke:"#3A5066","stroke-width":1.6,opacity:.8}));
+  svg.appendChild(T(40,102,"road surface at this roughness",{fill:C.dim,"font-family":MONO,"font-size":11.5}));
+  const y=bars(svg,{x0:330,w:520,y0:240,gap:78,max:o.carP,items:[
+    {lab:"the car's engine",v:o.carP,color:"#3E5468",txt:"1,000 hp"},
+    {lab:"harvested from the bumps",v:o.tot,color:C.warn,txt:P(o.tot)}]});
+  svg.appendChild(el("rect",{x:330,y:240+78-14,width:Math.max(3,o.tot/o.carP*520),height:28,fill:C.warn,rx:4}));
+  svg.appendChild(T(330,y+14,"that is "+o.pct.toFixed(3)+"% of what the engine makes — you would not be able to feel it.",
+    {fill:C.warn,"font-family":MONO,"font-size":13,"font-weight":700}));
+  svg.appendChild(T(330,y+38,"and a racetrack is deliberately smooth, so there is almost nothing there to take.",
+    {fill:C.dim,"font-family":MONO,"font-size":12}));
+ },
+ read:(o,c)=>[
+  {t:"Harvested",n:P(o.tot),c:C.warn,s:P(o.per)+" per corner, four corners. Audi's prototype claimed 100–150 W on real roads."},
+  {t:"Share of the engine",n:o.pct.toFixed(3)+"%",c:C.no,s:"A rounding error. Dial the roughness down to a racetrack and watch it collapse."}],
+ rows:(o,c)=>[["Power per damper",P(o.per)],["Total, four corners",P(o.tot)],
+   ["Reference engine","1,000 hp"],["Fraction",o.pct.toFixed(4)+" %"],
+   ["Damper firmness",num(c.cd)+" lb·s/ft"],["Damper speed",c.vr.toFixed(1)+" in/s"],["Generator efficiency (fixed)","60 %"]],
+ verdict:(o,c)=>({k:"warn",txt:"It genuinely works, and it's the only scheme here that touches downforce at all — downforce is what presses the springs. But harvesting needs movement, and downforce doesn't move the car anywhere. All that's left is an inch of suspension stroke."}),
+ eq:'P per corner = η · c · ⟨v<sub>damper</sub>²⟩&nbsp;&nbsp;·&nbsp;&nbsp;total = 4 × that<br><span class="hl">quadratic in damper speed</span> — which is why a smooth circuit yields almost nothing',
+ note:{plain:"This is the closest anyone gets to cashing in downforce, and it's instructive precisely because it's so small. Energy only appears when a force <strong>moves</strong> something. Downforce presses hard but doesn't travel, so the only motion left to harvest is the suspension jiggling over bumps.",
+       tech:"Note the coupling: downforce raises the static spring load but contributes nothing to ⟨v²⟩, which is set entirely by the road's spatial spectrum and the vehicle speed. Aerodynamic load and harvested power are essentially independent."}
+},
+
+/* ===== 10 · PIEZO ===== */
+{
+ id:"piezo", cat:"marginal", title:"Piezoelectric harvesting",
+ kick:"Squeeze certain crystals and they emit a trickle of current. Bury them in the tyre and gather energy from the flexing.",
+ esrc:"<b>Flexing</b> of the tyre and chassis.", stageH:430,
+ E:50e-6,
+ controls:[
+  {id:"n",lab:"Number of patches",min:1,max:2000,step:1,val:20,fmt:v=>num(v),
+   hint:v=>v<50?"realistic — a tyre sensor install":v<500?"an implausible amount of hardware":"absurd"},
+  {id:"v",lab:"Speed",min:20,max:200,step:5,val:185,fmt:v=>num(v)+" mph"}
+ ],
+ solve:function(c){
+  const f=toMps(c.v)/(2*Math.PI*0.33), P2=c.n*this.E*f, carP=1000*745.7;
+  return {f:f,P:P2,carP:carP,ratio:carP/P2,needed:Math.ceil(carP/(this.E*f))};
+ },
+ draw:(svg,c,o)=>{
+  title(svg,40,34,"THE SAME TWO NUMBERS, ON A SCALE THAT CAN SHOW BOTH","each step to the right is ten times more power");
+  const x0=270,w=580,y0=110,lo=-3,hi=6;
+  const X=p=>x0+(Math.log10(Math.max(p,1e-4))-lo)/(hi-lo)*w;
+  for(let e=lo;e<=hi;e++){
+    const x=X(Math.pow(10,e));
+    svg.appendChild(el("line",{x1:x,y1:y0-10,x2:x,y2:y0+150,stroke:C.grid,"stroke-width":1}));
+    const lbl=["0.001","0.01","0.1","1","10","100","1k","10k","100k","1M"][e-lo];
+    svg.appendChild(T(x,y0+174,lbl,{fill:C.dim,"font-family":MONO,"font-size":10,"text-anchor":"middle"}));
+  }
+  [[o.P,C.warn,"what the crystals give you",34],[o.carP,"#3E5468","what the car needs",96]].forEach(it=>{
+    svg.appendChild(el("rect",{x:x0,y:y0+it[3]-17,width:Math.max(3,X(it[0])-x0),height:34,fill:it[1],rx:4,opacity:.9}));
+    svg.appendChild(T(X(it[0])+12,y0+it[3]+5,P(it[0]),{fill:C.ink,"font-family":MONO,"font-size":13,"font-weight":700}));
+    svg.appendChild(T(x0-16,y0+it[3]+5,it[2],{fill:C.mute,"font-family":MONO,"font-size":12.5,"text-anchor":"end"}));
+  });
+  svg.appendChild(T(x0+w/2,y0+196,"watts",{fill:C.mute,"font-family":MONO,"font-size":11,"text-anchor":"middle"}));
+  svg.appendChild(T(270,340,"the car needs "+num(o.ratio/1e6,1)+" million times more",{fill:C.no,"font-family":MONO,"font-size":13.5,"font-weight":700}));
+  svg.appendChild(T(270,366,"you would need "+num(o.needed)+" patches to break even — more than there are square inches on the car.",
+    {fill:C.dim,"font-family":MONO,"font-size":12}));
+ },
+ read:(o,c)=>[
+  {t:"Harvested",n:P(o.P),c:C.warn,s:"From "+num(c.n)+" patches, each squeezed "+o.f.toFixed(0)+" times a second."},
+  {t:"Patches needed to matter",n:num(o.needed),c:C.no,s:"Which is the polite way of saying this is a sensor technology, not a propulsion one."}],
+ rows:(o,c)=>[["Tyre rotation",o.f.toFixed(1)+" per second"],["Patches",num(c.n)],
+   ["Harvested",P(o.P)],["Reference engine","1,000 hp"],["Shortfall","×"+num(o.ratio)],
+   ["Patches for parity",num(o.needed)],["Energy per squeeze (fixed)","50 millionths of a joule"]],
+ verdict:(o,c)=>({k:"warn",txt:"Real technology, real product — this is exactly how battery-free tyre pressure sensors run. It's simply the wrong size by a factor of about a million."}),
+ eq:'P = N × (energy per squeeze) × (squeezes per second)&nbsp;&nbsp;·&nbsp;&nbsp;rate = V / (tyre circumference)<br>with millionths of a joule per squeeze, <span class="hl">no plausible N closes a six-decade gap</span>',
+ note:{plain:"Nothing is wrong with the physics — squeeze the crystal, get a spark of charge. The problem is arithmetic. A racecar is spending three-quarters of a million joules every second, and each patch supplies fifty <strong>millionths</strong> of one. You can multiply that by a lot of patches and a lot of revolutions and still get nowhere.",
+       tech:"Specific power density for piezoelectric harvesters sits in the µW–mW/cm² range even under aggressive strain cycling. Scaling to hundreds of kilowatts would need harvester area orders of magnitude greater than the vehicle's entire surface."}
+},
+
+/* ===== 11 · ROOF TURBINE ===== */
+{
+ id:"roof-turbine", cat:"fails", title:"A wind turbine on the roof",
+ kick:"You're already driving into a hurricane of your own making. Why not put a turbine in it and feed the motor?",
+ esrc:"<b>Nothing.</b> Closed loop.", stageH:510,
+ V:toMps(135),
+ controls:[
+  {id:"A",lab:"Rotor size",min:1,max:45,step:1,val:11,fmt:v=>v+" sq ft",
+   hint:v=>v<6?"a desk fan":v<22?"a big roof rotor":"absurdly large on a car"},
+  {id:"cp",lab:"How good the rotor is",min:10,max:59.3,step:.3,val:45,fmt:v=>v.toFixed(1)+"%",
+   hint:v=>v>=58.5?"the Betz limit — physically unbeatable":v>42?"a very good modern turbine":"ordinary"}
+ ],
+ solve:function(c){
+  const cp=c.cp/100, A=toM2(c.A), v=this.V;
+  const a=bisect(x=>4*x*(1-x)*(1-x)-cp,0,1/3,60), Ct=4*a*(1-a);
+  const q=.5*RHO*A*v*v;
+  const Pout=q*v*cp, D=q*Ct, Pcost=D*v;
+  const pts=[];
+  for(let x=.005;x<=1/3;x+=.004)pts.push([4*x*(1-x)*(1-x)*100,(1-x)*100]);
+  return {a:a,Ct:Ct,Pout:Pout,D:D,Pcost:Pcost,net:Pout-Pcost,ratio:Pout/Pcost,pts:pts};
+ },
+ draw:(svg,c,o)=>{
+  title(svg,40,34,"WHAT YOU GET BACK vs WHAT IT COSTS YOU","the generator and motor are set to a perfect 100%, in your favour");
+  const y=bars(svg,{x0:310,w:500,y0:104,gap:68,max:Math.max(o.Pout,o.Pcost),items:[
+    {lab:"electricity you get out",v:o.Pout,color:C.go,txt:P(o.Pout)},
+    {lab:"extra engine power it costs",v:o.Pcost,color:C.drag,txt:P(o.Pcost)}]});
+  svg.appendChild(el("rect",{x:310,y:y-8,width:500,height:44,fill:C.no,opacity:.07,rx:6}));
+  svg.appendChild(T(326,y+20,"NET RESULT:  "+P(o.net)+"   ·   you keep "+(o.ratio*100).toFixed(1)+"% of what you spend",
+    {fill:C.no,"font-family":MONO,"font-size":13.5,"font-weight":700}));
+  title(svg,140,y+86,"THE BEST RETURN ANY ROTOR CAN EVER MANAGE");
+  plot(svg,{x0:150,y0:y+108,w:690,h:170,xdom:[0,60],ydom:[60,102],nx:4,ny:3,
+    xlab:"how good the rotor is  (%)",yfmt:v=>v.toFixed(0)+"%",xfmt:v=>v.toFixed(0)+"%",
+    hlines:[{v:100,color:C.no,lab:"break-even — unreachable",at:"left"}],
+    series:[{pts:o.pts,color:C.lift,w:2.6}],
+    marks:[{x:c.cp,y:o.ratio*100,color:C.res,lab:(o.ratio*100).toFixed(1)+"%",dx:12,dy:4},
+           {x:59.3,y:66.7,color:C.no,r:5,lab:"best possible: 66.7%",dx:-12,anchor:"end",dy:-12}]});
+ },
+ read:(o,c)=>[
+  {t:"Net power",n:P(o.net),c:C.no,s:"Negative at every setting. Crank the rotor to its theoretical maximum and it is still negative."},
+  {t:"Return on spend",n:(o.ratio*100).toFixed(1)+"%",c:C.no,s:"You get back "+(o.ratio*100).toFixed(0)+" watts for every 100 you spend dragging the rotor through the air."}],
+ rows:(o,c)=>[["Power extracted",P(o.Pout)],["Rotor drag",Flb(o.D)],["Power cost",P(o.Pcost)],
+   ["Net",P(o.net)],["Return",(o.ratio*100).toFixed(1)+" %"],["Best possible (Betz)","66.7 %"],["Speed (fixed)","135 mph"]],
+ verdict:(o,c)=>({k:"bad",txt:"Net "+P(o.net)+". Try to break it: set the rotor to the theoretical maximum and everything else to perfect, and you still only get two-thirds of your money back. The loss isn't waste — it's arithmetic."}),
+ eq:'C<sub>p</sub> = 4a(1−a)²&nbsp;&nbsp;C<sub>t</sub> = 4a(1−a)&nbsp;⟹&nbsp;<span class="hl">return = C<sub>p</sub>/C<sub>t</sub> = (1 − a) &lt; 1 always</span><br>at the Betz optimum a = ⅓ the return is <span class="c-n">66.7%</span>, and extracted power → 0 as the return → 1',
+ note:{plain:"A turbine can only take energy out of air by <strong>slowing it down</strong> — and slowing air down is exactly what drag is. The two are the same act seen twice. You always pay the full drag bill and only ever collect part of the energy, and the closer you get to collecting all of it, the less there is to collect.",
+       tech:"Actuator-disc theory makes the trade exact. Raising the induction factor a increases extraction but increases thrust faster, so the ratio (1−a) falls monotonically. The only way to approach unity return is a → 0, where extracted power vanishes. There is no operating point with net gain."}
+},
+
+/* ===== 12 · DOWNHILL ===== */
+{
+ id:"downhill", cat:"fails", title:"Going downhill so downforce shoves you along",
+ kick:"On a descent, surely all that downforce picks up a component pointing down the slope?",
+ esrc:"<b>Nothing extra.</b> Gravity was already doing it.", stageH:540,
+ V:toMps(135),
+ controls:[
+  {id:"th",lab:"How steep the hill is",min:0,max:25,step:.5,val:12,fmt:v=>v.toFixed(1)+"°",
+   hint:v=>(Math.tan(v*Math.PI/180)*100).toFixed(0)+"% grade"+(v>16?" — a hill climb":v>8?" — like Laguna Seca's Corkscrew":"")},
+  {id:"df",lab:"How much downforce",min:0,max:6000,step:100,val:2700,fmt:v=>num(v)+" lb",
+   hint:v=>(v/CAR.mLb*100).toFixed(0)+"% of the car's weight"}
+ ],
+ solve:function(c){
+  const th=c.th*Math.PI/180, v=this.V;
+  const grav=CAR.mN*Math.sin(th);
+  const normal=CAR.mN*Math.cos(th)+toN(c.df);
+  return {grav:grav,drag:.5*RHO*v*v*CAR.CdA,normal:normal,
+          gripGain:normal/(CAR.mN*Math.cos(th))};
+ },
+ draw:(svg,c,o)=>{
+  const th=c.th*Math.PI/180, cx=470,cy=250;
+  const ux=Math.cos(th),uy=Math.sin(th),nx=Math.sin(th),ny=-Math.cos(th);
+  svg.appendChild(el("path",{d:"M"+(cx-420)+","+(cy-420*uy)+" L"+(cx+420)+","+(cy+420*uy)+" L"+(cx+420)+","+(cy+280)+" L"+(cx-420)+","+(cy+280)+" Z",
+    fill:"#131B24",stroke:"#2A3A4A","stroke-width":1.2}));
+  svg.appendChild(el("line",{x1:cx-420,y1:cy-420*uy,x2:cx+420,y2:cy+420*uy,stroke:"#3A4C60","stroke-width":2}));
+  svg.appendChild(el("line",{x1:cx-420,y1:cy,x2:cx+150,y2:cy,stroke:"#2A3A4A","stroke-width":1,"stroke-dasharray":"5 5"}));
+  svg.appendChild(el("path",{d:arcPath(cx-420,cy,132,0,c.th),fill:"none",stroke:C.res,"stroke-width":1.4,opacity:.7}));
+  const ap=polarPt(cx-420,cy,152,c.th/2);
+  svg.appendChild(T(ap[0],ap[1]+4,c.th.toFixed(1)+"°",{fill:C.res,"font-family":MONO,"font-size":12.5,"font-weight":700}));
+  const g=el("g",{transform:"translate("+cx+","+cy+") rotate("+c.th+")"});
+  g.appendChild(el("path",{d:"M-78,-16 L-78,-34 L-30,-40 L4,-54 L34,-56 L54,-46 L78,-40 L78,-16 Z",fill:"#243444",stroke:"#31465B","stroke-width":1.2}));
+  [[-48,-14],[52,-14]].forEach(p=>g.appendChild(el("circle",{cx:p[0],cy:p[1],r:17,fill:"#131C26",stroke:"#2E4055","stroke-width":1.6})));
+  g.appendChild(el("rect",{x:-84,y:-72,width:7,height:34,fill:"#2C4155"}));
+  svg.appendChild(g);
+  arrow(svg,cx+ux*100,cy+uy*100,cx+ux*252,cy+uy*252,C.ink,2.6,{head:4});
+  svg.appendChild(T(cx+ux*262,cy+uy*262+22,"you're travelling this way",{fill:C.ink,"font-family":MONO,"font-size":12.5,"font-weight":700}));
+  const dfPx=clamp(toN(c.df)/100,10,150);
+  arrow(svg,cx,cy-58,cx-nx*dfPx,cy-ny*dfPx-58,C.lift,4,{head:4});
+  svg.appendChild(T(cx-nx*dfPx+16,cy-ny*dfPx-44,"downforce",{fill:C.lift,"font-family":MONO,"font-size":13,"font-weight":700}));
+  svg.appendChild(T(cx-nx*dfPx+16,cy-ny*dfPx-27,"square to your travel — so it pushes you along by nothing",{fill:C.lift,"font-family":MONO,"font-size":11.5,opacity:.8}));
+  const gPx=140,Gx=222,Gy=104,alongPx=gPx*Math.sin(th);
+  svg.appendChild(el("line",{x1:Gx-ux*54,y1:Gy-uy*54,x2:Gx+ux*96,y2:Gy+uy*96,stroke:"#3A4C60","stroke-width":1,"stroke-dasharray":"4 4"}));
+  svg.appendChild(T(Gx+ux*104,Gy+uy*104+4,"parallel to the road",{fill:C.dim,"font-family":MONO,"font-size":11}));
+  arrow(svg,Gx,Gy,Gx,Gy+gPx,"#A78BFA",3.4,{head:4});
+  svg.appendChild(T(Gx-12,Gy+gPx*.62,"gravity",{fill:"#A78BFA","font-family":MONO,"font-size":12.5,"font-weight":700,"text-anchor":"end"}));
+  svg.appendChild(el("line",{x1:Gx+ux*alongPx,y1:Gy+uy*alongPx,x2:Gx,y2:Gy+gPx,stroke:"#A78BFA","stroke-width":1,"stroke-dasharray":"3 4",opacity:.5}));
+  arrow(svg,Gx,Gy,Gx+ux*alongPx,Gy+uy*alongPx,C.go,3.2,{head:4.4});
+  svg.appendChild(T(Gx+ux*alongPx+14,Gy+uy*alongPx-12,"only this bit pushes you along: "+Flb(o.grav),
+    {fill:C.go,"font-family":MONO,"font-size":12.5,"font-weight":700}));
+  const y0=452;
+  title(svg,40,y0-30,"WHAT IS ACTUALLY PUSHING YOU DOWN THE HILL");
+  bars(svg,{x0:330,w:470,y0:y0,gap:46,max:Math.max(o.grav,1),items:[
+    {lab:"from gravity",v:o.grav,color:C.go,txt:"+"+Flb(o.grav)},
+    {lab:"from downforce",v:0,color:C.no,txt:"0 lb  —  exactly zero, at any slope"}]});
+ },
+ read:(o,c)=>[
+  {t:"Forward push from gravity",n:"+"+Flb(o.grav),c:C.go,s:"Real, and worth a lot. It depends only on the car's weight and the gradient."},
+  {t:"Forward push from downforce",n:"0 lb",c:C.no,s:"At every slope, every speed, every downforce level. Unbolt the wings and the gravity term is unchanged."}],
+ rows:(o,c)=>[["Gravity along the slope",Flb(o.grav)],["Downforce along the slope","0 lb"],
+   ["Air resistance",Flb(o.drag)],["Load on the tyres",Flb(o.normal)],["Grip multiplier","×"+o.gripGain.toFixed(2)],
+   ["Car weight (fixed)","1,760 lb"],["Speed (fixed)","135 mph"]],
+ verdict:(o,c)=>({k:"bad",txt:"Zero, at every setting. The hill really does help you — enormously — but that is gravity pulling on the car's weight, and it would help precisely as much with the wings unbolted."}),
+ eq:'push along your travel = <span class="c-g">mg·sin θ</span> − <span class="c-d">air resistance</span> + <span class="c-l">downforce</span>·<span class="hl">cos 90° = 0</span><br>downforce is square to <span class="hl">where you are going</span>, not to the ground — tip the hill and it tips too',
+ note:{plain:"Here's the sleight of hand. People picture downforce pointing at the centre of the Earth, so on a slope part of it seems to lean forwards. But downforce isn't vertical — it's <strong>square to the direction you're moving</strong>. Tip the car nose-down and the downforce tips with it, staying exactly at right angles and doing nothing.",
+       tech:"The confusion is between the inertial vertical and the wind-axis normal. Aerodynamic lift is defined in wind axes, which rotate with the velocity vector, so only gravity — fixed to the inertial vertical — produces an along-track component on a gradient."}
+},
+
+/* ===== 13 · HARVEST DOWNFORCE ===== */
+{
+ id:"harvest-downforce", cat:"fails", title:"Harvesting the downforce itself",
+ kick:"A ton of force pressing down on the car. Surely you can tap some of that?",
+ esrc:"<b>Nothing.</b> There is no movement to harvest.", stageH:400,
+ controls:[
+  {id:"F",lab:"How hard it presses",min:0,max:9000,step:100,val:5400,fmt:v=>num(v)+" lb",
+   hint:v=>(v/CAR.mLb).toFixed(1)+"× the car's own weight"},
+  {id:"d",lab:"How far the car moves downwards",min:0,max:2,step:.05,val:0,fmt:v=>v.toFixed(2)+" in",
+   hint:v=>v===0?"steady state — the car is not sinking":"this is suspension travel, i.e. a different machine"}
+ ],
+ solve:c=>{
+  const E=toN(c.F)*toM(c.d/12), P2=E*10;
+  return {E:E,P:P2,pct:P2/(1000*745.7)*100};
+ },
+ draw:(svg,c,o)=>{
+  title(svg,40,34,"THE ONLY EQUATION THAT MATTERS HERE");
+  const y=150;
+  function box(x,w,lab,val,col,sub){
+    svg.appendChild(el("rect",{x:x,y:y-50,width:w,height:100,rx:10,fill:"#0E141B",stroke:col,"stroke-width":1.4}));
+    svg.appendChild(T(x+w/2,y-20,lab,{fill:C.dim,"font-family":MONO,"font-size":11,"font-weight":700,"letter-spacing":".1em","text-anchor":"middle"}));
+    svg.appendChild(T(x+w/2,y+14,val,{fill:col,"font-family":MONO,"font-size":23,"font-weight":700,"text-anchor":"middle"}));
+    if(sub)svg.appendChild(T(x+w/2,y+36,sub,{fill:C.dim,"font-family":MONO,"font-size":11,"text-anchor":"middle"}));
+  }
+  box(70,250,"HOW HARD IT PRESSES",num(c.F)+" lb",C.lift,(c.F/CAR.mLb).toFixed(1)+"× the car's weight");
+  svg.appendChild(T(342,y+10,"×",{fill:C.mute,"font-family":MONO,"font-size":26,"text-anchor":"middle"}));
+  box(365,250,"HOW FAR IT MOVES",c.d.toFixed(2)+" in",c.d>0?C.res:C.no,c.d>0?"suspension stroke":"the car does not sink");
+  svg.appendChild(T(637,y+10,"=",{fill:C.mute,"font-family":MONO,"font-size":26,"text-anchor":"middle"}));
+  box(660,250,"ENERGY YOU GET",o.E<.5?"nothing":num(o.E)+" J",o.E>0?C.warn:C.no,o.E>0?P(o.P)+" if repeated":"none at all");
+  svg.appendChild(T(70,286,c.d===0
+    ?"In steady flight the car is not sinking. The distance is zero, so the energy is zero. Not a small amount — none."
+    :"Allow the car to move down and you've stopped describing downforce and started describing suspension — a different page, worth "+P(o.P)+".",
+    {fill:c.d===0?C.no:C.warn,"font-family":MONO,"font-size":13,"font-weight":700}));
+  svg.appendChild(T(70,326,"a book sitting on a table presses down forever and generates precisely nothing.",
+    {fill:C.dim,"font-family":MONO,"font-size":12.5}));
+ },
+ read:(o,c)=>[
+  {t:"Energy you can extract",n:o.E<.5?"nothing":num(o.E)+" J",c:o.E>0?C.warn:C.no,
+   s:c.d===0?"Because the distance is zero. Force alone does no work, however large it is. Slide the force to maximum and watch.":"And this is suspension travel, not downforce."},
+  {t:"As a share of the engine",n:o.pct.toFixed(3)+"%",c:C.no,s:"Even in the generous case it does not register."}],
+ rows:(o,c)=>[["Force",num(c.F)+" lb"],["Distance moved",c.d.toFixed(2)+" in"],["Work",o.E.toFixed(1)+" J"],
+   ["If repeated 10× a second",P(o.P)],["Share of a 1,000 hp engine",o.pct.toFixed(4)+" %"]],
+ verdict:(o,c)=>({k:"bad",txt:c.d===0
+   ?"Zero. Slide the downforce all the way to four tons and it stays zero, because energy only appears when a force actually moves something."
+   :"You've got a non-zero answer — but only by describing a different machine, the regenerative damper, and it's still a rounding error."}),
+ eq:'work = <span class="c-l">force</span> × <span class="c-r">distance moved</span>&nbsp;&nbsp;·&nbsp;&nbsp;steady state ⟹ distance = 0 ⟹ <span class="hl">work = 0</span>, whatever the force<br>power is a <span class="hl">rate of doing work</span>, and no work is being done',
+ note:{plain:"The most common version of this idea, and the easiest to settle. Energy shows up when a force <strong>moves</strong> something. Downforce presses on a car that is holding its ride height, so nothing travels in the direction of the push — and a weight sitting on a table pushes down for a thousand years and produces nothing.",
+       tech:"In steady flight the aerodynamic normal load is reacted entirely by suspension and tyre stiffness with no net displacement: a workless constraint force. Any harvestable term must come from transient ride-height motion, which is the damper problem, bounded by road excitation rather than by downforce."}
+},
+
+/* ===== 14 · FAN CAR ===== */
+{
+ id:"fan-car", cat:"fails", title:"Fan cars — the conversion runs backwards",
+ kick:"Bolt a fan to the back and suck the car onto the road. It was tried, it was spectacular, and it was banned.",
+ esrc:"<b>The engine</b> — spending power, not making it.", stageH:490,
+ A:3.0,
+ controls:[
+  {id:"dp",lab:"Suction under the floor",min:10,max:170,step:2,val:63,fmt:v=>num(v)+" lb / sq ft",
+   hint:v=>(v/144).toFixed(2)+" psi below atmospheric"},
+  {id:"gap",lab:"Gap under the skirts",min:0.04,max:0.8,step:.02,val:.12,fmt:v=>v.toFixed(2)+" in",
+   hint:v=>v<=.15?"sliding skirts, scraping the road":v<.4?"a compromise":"leaking badly"}
+ ],
+ solve:function(c){
+  const dp=toN(c.dp)/toM2(1), A=this.A;
+  const DF=dp*A, W2=Math.sqrt(A/2), perim=6*W2;
+  const vL=Math.sqrt(2*dp/RHO), gapM=toM(c.gap/12);
+  const Q=perim*gapM*vL, Pf=Q*dp/0.60;
+  const pts=[];
+  for(let gi=.04;gi<=.8;gi+=.01)pts.push([gi,perim*toM(gi/12)*vL*dp/0.60*K_HP]);
+  return {DF:DF,perim:perim,vL:vL,Q:Q,Pf:Pf,pts:pts,lbPerHp:Pf>0?toLb(DF)/(Pf*K_HP):0};
+ },
+ draw:function(svg,c,o){
+  const cy=170;
+  title(svg,40,34,"HOW A FAN CAR STICKS TO THE ROAD");
+  svg.appendChild(el("line",{x1:60,y1:cy+60,x2:900,y2:cy+60,stroke:"#2A3A4A","stroke-width":2}));
+  for(let x=60;x<900;x+=24)svg.appendChild(el("line",{x1:x,y1:cy+60,x2:x-8,y2:cy+68,stroke:"#1C2836","stroke-width":1.4}));
+  svg.appendChild(el("path",{d:"M250,"+(cy+40)+" L250,"+(cy+6)+" L320,"+cy+" L400,"+(cy-26)+" L470,"+(cy-30)+
+    " L540,"+(cy-14)+" L640,"+(cy-6)+" L700,"+(cy+2)+" L700,"+(cy+40)+" Z",fill:"#243444",stroke:"#31465B","stroke-width":1.2}));
+  [[300,cy+50],[650,cy+50]].forEach(p=>svg.appendChild(el("circle",{cx:p[0],cy:p[1],r:20,fill:"#131C26",stroke:"#2E4055","stroke-width":1.6})));
+  svg.appendChild(el("rect",{x:252,y:cy+40,width:446,height:20,fill:C.lift,opacity:.10+clamp(c.dp/170,0,1)*.22,rx:3}));
+  svg.appendChild(T(475,cy+56,"sucked down to "+num(c.dp)+" lb per sq ft",{fill:C.lift,"font-family":MONO,"font-size":12,"font-weight":700,"text-anchor":"middle"}));
+  svg.appendChild(el("rect",{x:248,y:cy+40,width:6,height:20,fill:"#3A5471"}));
+  svg.appendChild(el("rect",{x:696,y:cy+40,width:6,height:20,fill:"#3A5471"}));
+  svg.appendChild(el("ellipse",{cx:232,cy:cy+16,rx:12,ry:34,fill:"#2C4155",stroke:"#4E6C8A","stroke-width":1}));
+  svg.appendChild(T(214,cy-30,"fan",{fill:C.mute,"font-family":MONO,"font-size":11.5,"text-anchor":"end"}));
+  arrow(svg,252,cy+30,206,cy+30,C.res,2.4,{head:4});
+  for(let i=0;i<6;i++)arrow(svg,320+i*66,cy+78,320+i*66,cy+58,C.wind,1.6,{op:.55,head:3.4});
+  svg.appendChild(T(750,cy+84,"air leaking in past the skirts",{fill:C.wind,"font-family":MONO,"font-size":11.5}));
+  arrow(svg,475,cy-58,475,cy-16,C.lift,4.4,{head:4});
+  svg.appendChild(T(492,cy-42,Flb(o.DF)+" of downforce",{fill:C.lift,"font-family":MONO,"font-size":13,"font-weight":700}));
+  title(svg,150,318,"WHY THE SKIRTS HAD TO SCRAPE THE GROUND");
+  plot(svg,{x0:150,y0:340,w:690,h:110,xdom:[0,.8],ydom:[0,Math.max(20,Math.ceil(o.pts[o.pts.length-1][1]/10)*10)],nx:4,ny:2,
+    xlab:"gap under the skirts  (inches)",yfmt:v=>num(v)+" hp",xfmt:v=>v.toFixed(2),
+    series:[{pts:o.pts,color:C.drag,w:2.6}],
+    marks:[{x:c.gap,y:o.Pf*K_HP,color:C.res,lab:HPn(o.Pf)+" hp",dx:12,dy:4}]});
+ },
+ read:(o,c)=>[
+  {t:"Downforce it makes",n:Flb(o.DF),c:C.lift,s:(toLb(o.DF)/CAR.mLb).toFixed(2)+"× the car's weight — and it works standing still."},
+  {t:"Engine power it costs",n:HPn(o.Pf)+" hp",c:C.drag,s:"Taken from the wheels to spin the fan. Power in, downforce out — never the reverse."}],
+ rows:(o,c)=>[["Downforce",Flb(o.DF)],["Skirt perimeter",LEN(o.perim)],["Leak speed",num(toMph(o.vL))+" mph"],
+   ["Fan power",HPn(o.Pf)+" hp"],["Downforce per hp",num(o.lbPerHp)+" lb"],["Floor area (fixed)","32 sq ft"]],
+ verdict:(o,c)=>({k:"bad",txt:"On the list not because it fails to work — it worked terrifyingly well — but because it settles the direction of the whole question. Engine power goes in, downforce comes out. Nobody has ever made it run the other way."}),
+ eq:'<span class="c-l">downforce</span> = suction × floor area&nbsp;&nbsp;·&nbsp;&nbsp;leak flow = perimeter × gap × √(2·suction/ρ)<br><span class="c-d">fan power</span> = flow × suction ÷ efficiency&nbsp;&nbsp;⟹&nbsp;&nbsp;<span class="hl">power in, downforce out</span> — with no inverse',
+ note:{plain:"Fan cars are the proof by contradiction. Teams went to extraordinary lengths — sliding skirts scraping the tarmac, a whole extra engine just to spin the fan — to turn engine power <strong>into</strong> downforce. If the reverse were possible somebody would have done it, because the prize would be enormous. Nobody has, because it isn't a hard engineering problem. It's an impossible one. The Chaparral 2J tried it in 1970; Brabham's BT46B won on debut in 1978 and was withdrawn immediately.",
+       tech:"The suction system is a pure power sink: sustaining Δp against skirt leakage costs QΔp/η continuously. The gearing is favourable enough to be worth doing — a few tens of horsepower buys a ton of load — but the mapping is strictly one-way, since downforce performs no work and cannot be reconverted."}
+}
+];
+
+/* ========================= HOME ========================= */
+const GROUPS=[
+ {k:"works",   t:"Works",              d:"Seven that genuinely produce forward force. Every one draws its energy from outside the car."},
+ {k:"marginal",t:"Works, but far too small", d:"Two that are real and measurable, and out by a factor of thousands."},
+ {k:"fails",   t:"Doesn't work",       d:"Five that fail — including two that sound entirely reasonable."}
+];
+function renderHome(){
+  const v=document.getElementById("view");
+  let h='<header class="hero"><div class="kicker">Racecar aerodynamics</div>'+
+   '<h1>Can downforce be turned into <em>forward propulsion</em>?</h1>'+
+   '<p class="answer">No. Air can only push a wing two ways: sideways to your travel, or backwards along it. There is no third direction.</p>'+
+   '<p class="lede">So the real question is what else might work. Here are fourteen ways to get forward force, each with a live model you can play with. Seven of them work.</p></header>'+
+   '<section><h2>One question sorts all of them</h2>'+
+   '<p class="sub"><strong style="color:var(--ink)">Where is the energy actually coming from?</strong></p>'+
+   '<div class="test"><div class="tbox no"><div class="h">✕ Always fails</div>'+
+   '<div class="q">"From the car\'s own motion through still air."</div>'+
+   '<div class="d">A closed loop — feeding the car energy the car itself produced. That\'s free energy, and nature charges a fee at every step, so the loop always loses. Dead on arrival, without a single calculation.</div></div>'+
+   '<div class="tbox yes"><div class="h">✓ Can work</div><div class="q">"From something outside the car."</div>'+
+   '<div class="d">A real source, so the loop is open. Every one that works lives in this box. The trick is always the same: find something already moving, already hot, or already spending energy — and take a cut.</div></div></div></section>';
+  GROUPS.forEach(gr=>{
+    const items=PAGES.filter(p=>p.cat===gr.k);
+    h+='<div class="grouphead"><span class="g '+gr.k+'">'+(gr.k==="works"?"✓ ":gr.k==="marginal"?"~ ":"✕ ")+gr.t+' · '+items.length+'</span><span class="gd">'+gr.d+'</span></div><div class="cards">';
+    items.forEach(p=>{
+      const i=PAGES.indexOf(p)+1;
+      h+='<a class="cd" data-v="'+p.cat+'" href="#/'+p.id+'"><div class="num">MODEL '+(i<10?"0":"")+i+'</div>'+
+         '<h3>'+p.title+'</h3><p class="hook">'+p.kick+'</p>'+
+         '<div class="foot"><span class="badge">'+(p.cat==="works"?"✓ Works":p.cat==="marginal"?"~ Too small":"✕ Fails")+'</span>'+
+         '<span class="open">OPEN →</span></div></a>';
+    });
+    h+='</div>';
+  });
+  h+='<footer><p>Every model is live — the numbers move when you move the sliders. Switch to <b>PHYSICS</b> in the top bar for the equations behind each one. All figures in US units; air density 0.002377 slug/ft³, reference car 1,760 lb.</p>'+
+     '<p style="margin-top:10px">Records cited: <a href="https://en.wikipedia.org/wiki/Greenbird">Greenbird</a> · '+
+     '<a href="https://en.wikipedia.org/wiki/Blackbird_(wind-powered_vehicle)">Blackbird</a> · '+
+     '<a href="https://www.formula1.com/en/latest/article/2026-regulations-explained-all-you-need-to-know-about-f1s-new-power-units.14jfv7a36905uDJDdNyfQd">F1 2026 power units</a> · '+
+     '<a href="https://newatlas.com/aircraft/dynamic-soaring-speed-record-spencer-lisenby/">dynamic soaring record</a></p></footer>';
+  v.innerHTML=h;
+  const hl=document.getElementById("homeLink");
+  hl.textContent="FOURTEEN MODELS"; hl.style.pointerEvents="none";
+}
+
+/* ========================= MODEL PAGE ========================= */
+let CUR=null, VALS={}, SVG=null;
+function renderModel(p){
+  const v=document.getElementById("view"), i=PAGES.indexOf(p);
+  const prev=PAGES[(i-1+PAGES.length)%PAGES.length], next=PAGES[(i+1)%PAGES.length];
+  let ctrls="";
+  p.controls.forEach(c=>{
+    ctrls+='<div class="ctl"><div class="ctl-top"><span class="ctl-lab">'+c.lab+'</span>'+
+      '<span class="ctl-val" id="cv_'+c.id+'"></span></div>'+
+      '<input type="range" id="ci_'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.val+'" aria-label="'+c.lab+'">'+
+      '<div class="hint" id="ch_'+c.id+'"></div></div>';
+  });
+  v.innerHTML=
+   '<div class="phead" data-v="'+p.cat+'"><div class="top"><span class="idx">MODEL '+(i+1<10?"0":"")+(i+1)+' OF 14</span>'+
+     '<span class="badge">'+(p.cat==="works"?"✓ Works":p.cat==="marginal"?"~ Works, but far too small":"✕ Doesn\'t work")+'</span></div>'+
+     '<h1>'+p.title+'</h1><p class="kick">'+p.kick+'</p>'+
+     '<div class="esrc">ENERGY COMES FROM &nbsp;·&nbsp; '+p.esrc+'</div></div>'+
+   '<div class="panel grid"><div class="stage"><svg id="stage" viewBox="0 0 980 '+p.stageH+'" role="img" aria-label="'+p.title+' model"></svg></div>'+
+   '<div class="side">'+ctrls+'<div class="big" id="bigOut"></div><div class="rows tech" id="rowOut"></div>'+
+   '<div class="verdict" id="verd"></div></div></div>'+
+   '<div class="eq tech" id="eqBox"></div>'+
+   '<div class="note"><span class="plain">'+p.note.plain+'</span><span class="tech">'+p.note.tech+'</span></div>'+
+   '<div class="prevnext"><a class="pn" href="#/'+prev.id+'"><div class="l">◀ PREVIOUS</div><div class="t">'+prev.title+'</div></a>'+
+   '<a class="pn" href="#/'+next.id+'"><div class="l">NEXT ▶</div><div class="t">'+next.title+'</div></a></div>';
+  const hl=document.getElementById("homeLink");
+  hl.textContent="◀ ALL 14 MODELS"; hl.style.pointerEvents="";
+  SVG=document.getElementById("stage"); CUR=p; VALS={};
+  p.controls.forEach(c=>{
+    VALS[c.id]=c.val;
+    const inp=document.getElementById("ci_"+c.id);
+    inp.addEventListener("input",()=>{VALS[c.id]=+inp.value;update();});
+  });
+  update();
+}
+function update(){
+  const p=CUR; if(!p)return;
+  p.controls.forEach(c=>{
+    document.getElementById("cv_"+c.id).textContent=c.fmt(VALS[c.id]);
+    document.getElementById("ch_"+c.id).textContent=c.hint?c.hint(VALS[c.id]):"";
+  });
+  const o=p.solve.call(p,VALS);
+  while(SVG.firstChild)SVG.removeChild(SVG.firstChild);
+  SVG.appendChild(el("defs",{}));
+  p.draw.call(p,SVG,VALS,o);
+  document.getElementById("bigOut").innerHTML=p.read(o,VALS).map(r=>
+    '<div class="item"><div class="t">'+r.t+'</div><div class="n" style="color:'+(r.c||"#E6EDF3")+'">'+r.n+'</div>'+
+    '<div class="s">'+r.s+'</div></div>').join("");
+  document.getElementById("rowOut").innerHTML=p.rows(o,VALS).map(r=>
+    '<div class="row"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join("");
+  const vd=p.verdict(o,VALS), vb=document.getElementById("verd");
+  vb.className="verdict "+(vd.k==="good"?"good":vd.k==="warn"?"warn":"bad");
+  vb.innerHTML="<b>Verdict</b>"+vd.txt;
+  document.getElementById("eqBox").innerHTML=p.eq;
+}
+
+/* ========================= ROUTER ========================= */
+function route(){
+  const h=(location.hash||"#/").replace(/^#\/?/,"");
+  const p=PAGES.filter(x=>x.id===h)[0];
+  window.scrollTo(0,0);
+  document.getElementById("navsel").value=p?p.id:"";
+  if(p)renderModel(p); else {CUR=null;renderHome();}
+}
+(function(){
+  const s=document.getElementById("navsel");
+  let o='<option value="">Jump to a model…</option>';
+  PAGES.forEach((p,i)=>{o+='<option value="'+p.id+'">'+(i+1<10?"0":"")+(i+1)+" · "+p.title+'</option>';});
+  s.innerHTML=o;
+  s.addEventListener("change",()=>{location.hash=s.value?"#/"+s.value:"#/";});
+})();
+function setMode(t){
+  TECH=t; document.body.classList.toggle("mode-tech",t);
+  document.getElementById("mPlain").setAttribute("aria-pressed",String(!t));
+  document.getElementById("mTech").setAttribute("aria-pressed",String(t));
+  if(CUR)update();
+}
+document.getElementById("mPlain").addEventListener("click",()=>setMode(false));
+document.getElementById("mTech").addEventListener("click",()=>setMode(true));
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+</body>
+</html>

@@ -108,12 +108,37 @@
   .ctl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
   .ctl-lab{font:600 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
   .ctl-val{font:600 16px/1 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;margin:0}
-  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#243342}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;margin:0;--p:50%}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;
+    background:linear-gradient(to right,var(--lift) var(--p),#243342 var(--p))}
   input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#243342}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--ink);border:3px solid #0A0E13;box-shadow:0 0 0 1px #46596C}
-  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid #0A0E13;box-shadow:0 0 0 1px #46596C}
+  input[type=range]::-moz-range-progress{height:5px;border-radius:3px;background:var(--lift)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;margin-top:-7px;border-radius:50%;background:var(--lift);border:3px solid #0A0E13;box-shadow:0 0 0 1.5px rgba(34,211,238,.55)}
+  input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--lift);border:3px solid #0A0E13;box-shadow:0 0 0 1.5px rgba(34,211,238,.55)}
+  .side.virgin input[type=range]::-webkit-slider-thumb{animation:nudge 1.8s ease-in-out 2}
+  .side.virgin input[type=range]::-moz-range-thumb{animation:nudge 1.8s ease-in-out 2}
+  @keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
   .hint{color:var(--dim);font:11.5px/1.4 var(--mono);margin-top:4px}
+
+  .tryit{display:flex;align-items:center;gap:10px;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.35);
+    border-radius:9px;padding:11px 13px;margin-bottom:20px;font:600 11px/1.5 var(--mono);letter-spacing:.09em;
+    text-transform:uppercase;color:var(--lift)}
+  .tryit .dot{width:8px;height:8px;border-radius:50%;background:var(--lift);flex:none;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,.5)}50%{box-shadow:0 0 0 8px rgba(34,211,238,0)}}
+
+  .tl{border-left:2px solid var(--line);margin:28px 0 0 7px}
+  .tli{position:relative;padding:0 0 30px 28px}
+  .tli:last-child{padding-bottom:6px}
+  .tli::before{content:"";position:absolute;left:-7px;top:5px;width:10px;height:10px;border-radius:50%;
+    background:var(--bg);border:2.5px solid var(--dim)}
+  .tli[data-v=works]::before{border-color:var(--go)}
+  .tli[data-v=fails]::before{border-color:var(--no)}
+  .tli[data-v=marginal]::before{border-color:var(--warn)}
+  .tli .yr{font:700 11px/1 var(--mono);letter-spacing:.13em;color:var(--dim);margin-bottom:7px;text-transform:uppercase}
+  .tli h3{margin:0 0 7px;font-size:17px;font-weight:620;letter-spacing:-.014em;line-height:1.3}
+  .tli p{margin:0 0 9px;color:var(--mute);font-size:14.5px;line-height:1.65;max-width:68ch}
+  .tli .go2{font:600 11px/1 var(--mono);color:var(--lift);text-decoration:none;letter-spacing:.07em;text-transform:uppercase}
+  .tli .go2:hover{text-decoration:underline}
 
   .big{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
   .big .item{margin-bottom:18px}
@@ -1146,19 +1171,65 @@ const GROUPS=[
  {k:"marginal",t:"Works, but far too small", d:"Two that are real and measurable, and out by a factor of thousands."},
  {k:"fails",   t:"Doesn't work",       d:"Five that fail — including two that sound entirely reasonable."}
 ];
+const HIST=[
+ {yr:"1870s",v:"works",t:"Ice yachts outrun their own wind",id:"land-yacht",
+  d:"On the frozen Hudson, ice yachts were timed running well past the speed of the wind driving them — for a few decades they were the fastest vehicles on earth. How a craft can outrun the only thing pushing it took another century to pin down properly.",
+  go:"See why a sail can beat its wind"},
+ {yr:"1883",v:"works",t:"Rayleigh and the albatross",id:"dynamic-soaring",
+  d:"Lord Rayleigh works out how albatrosses cross oceans while barely flapping: they ratchet energy out of the difference between wind layers. The same trick now flings radio-controlled gliders past 500 mph with no engine at all.",
+  go:"Fly the ratchet yourself"},
+ {yr:"1970 · 1978",v:"fails",t:"The sucker cars — banned for working",id:"fan-car",
+  d:"The Chaparral 2J used two fans to suck itself onto the track; Brabham’s BT46B won its only Grand Prix and was withdrawn. Both spent engine power to make downforce. Notice the direction of that trade — nobody has ever run it backwards.",
+  go:"Run the fan-car numbers"},
+ {yr:"1997",v:"works",t:"Thrust goes supersonic",id:"jets",
+  d:"ThrustSSC does 763 mph. Past roughly 400 mph, tyres can no longer push a car — power divided by speed withers exactly when you need it. Every big record since has been set by throwing mass out of the back instead.",
+  go:"See where wheels give up"},
+ {yr:"2009",v:"works",t:"Greenbird: 126 mph from a breeze",id:"land-yacht",
+  d:"Richard Jenkins’ land yacht sets the wind-powered speed record on a dry lake — several times the speed of the wind that day. The ice-yacht mystery, now fully understood and pushed to its limit.",
+  go:"Find the fast angle"},
+ {yr:"2008–2010",v:"works",t:"The internet’s angriest physics problem",id:"blackbird",
+  d:"A cart called Blackbird claims to run dead downwind faster than the wind, continuously. Physics forums call it fraud for two years — until official observers certify 2.8× wind speed. Ride along with the wind and the paradox dissolves.",
+  go:"Resolve the paradox"},
+ {yr:"2010 · 2011",v:"works",t:"F1 discovers subtraction",id:"drag-deletion",
+  d:"McLaren’s F-duct, then DRS: the cheapest forward force turns out to be drag that stops existing. The car cannot tell 100 lb of extra push from 100 lb of deleted resistance.",
+  go:"Open the flap"},
+ {yr:"2021",v:"works",t:"$10,000 says it’s impossible",id:"blackbird",
+  d:"A UCLA physics professor bets Veritasium’s Derek Muller that Blackbird violates thermodynamics. With Bill Nye and Neil deGrasse Tyson witnessing, the professor concedes on camera. The physics had been right there since 2010.",
+  go:"See what the professor missed"},
+ {yr:"2009 → 2026",v:"works",t:"The braking gold mine",id:"energy-recovery",
+  d:"KERS arrives in F1; by 2026 the rules let cars recover 470 hp of braking energy. Unglamorous, but it is the one scheme in this whole story that reliably pays out on a windless day.",
+  go:"Catch a big stop"},
+ {yr:"every few years",v:"fails",t:"The perpetual EV returns",id:"roof-turbine",
+  d:"A startup announces a wind turbine on an electric car, recharging as you drive. A turbine can only take energy from air by slowing it down — and slowing air down is what drag is. The arithmetic has never once survived.",
+  go:"Try to break even"}
+];
 function renderHome(){
   const v=document.getElementById("view");
   let h='<header class="hero"><div class="kicker">Racecar aerodynamics</div>'+
    '<h1>Can downforce be turned into <em>forward propulsion</em>?</h1>'+
-   '<p class="answer">No. Air can only push a wing two ways: sideways to your travel, or backwards along it. There is no third direction.</p>'+
-   '<p class="lede">So the real question is what else might work. Here are fourteen ways to get forward force, each with a live model you can play with. Seven of them work.</p></header>'+
-   '<section><h2>One question sorts all of them</h2>'+
-   '<p class="sub"><strong style="color:var(--ink)">Where is the energy actually coming from?</strong></p>'+
-   '<div class="test"><div class="tbox no"><div class="h">✕ Always fails</div>'+
+   '<p class="answer">A racecar’s wings press it down with more than its own weight. It feels like there ought to be a way to cash that in.</p>'+
+   '<p class="lede">People have chased that trade — and its cousins — for a hundred and fifty years. Some attempts were banned for working too well; one settled a $10,000 bet with a physics professor. The history comes first. Then fourteen live models hand you the physics, sliders and all, so you can push on every claim yourself.</p></header>'+
+
+   '<section><h2>A short history of stealing forward force</h2>'+
+   '<p class="sub">Each episode links to a live model of its physics.</p><div class="tl">';
+  HIST.forEach(e=>{
+    const p=PAGES.filter(x=>x.id===e.id)[0], i=PAGES.indexOf(p)+1;
+    h+='<div class="tli" data-v="'+e.v+'"><div class="yr">'+e.yr+'</div><h3>'+e.t+'</h3>'+
+       '<p>'+e.d+'</p><a class="go2" href="#/'+e.id+'">'+e.go+' · model '+(i<10?"0":"")+i+' →</a></div>';
+  });
+  h+='</div></section>'+
+
+   '<section><h2>The pattern hiding in that history</h2>'+
+   '<p class="sub">Line the attempts up and one question separates every success from every failure: <strong style="color:var(--ink)">where is the energy actually coming from?</strong></p>'+
+   '<div class="test"><div class="tbox yes"><div class="h">✓ Can work</div><div class="q">"From something outside the car."</div>'+
+   '<div class="d">Wind, wind shear, another car’s wake, fuel, braking energy already being thrown away. A real source, so the loop is open. Every attempt in the history that worked lives in this box.</div></div>'+
+   '<div class="tbox no"><div class="h">✕ Always fails</div>'+
    '<div class="q">"From the car\'s own motion through still air."</div>'+
-   '<div class="d">A closed loop — feeding the car energy the car itself produced. That\'s free energy, and nature charges a fee at every step, so the loop always loses. Dead on arrival, without a single calculation.</div></div>'+
-   '<div class="tbox yes"><div class="h">✓ Can work</div><div class="q">"From something outside the car."</div>'+
-   '<div class="d">A real source, so the loop is open. Every one that works lives in this box. The trick is always the same: find something already moving, already hot, or already spending energy — and take a cut.</div></div></div></section>';
+   '<div class="d">A closed loop — feeding the car energy the car itself produced. Nature charges a fee at every conversion, so the loop always loses. The fan cars, the roof turbines, and downforce itself all live here.</div></div></div>'+
+   '<p class="lede" style="margin-top:22px">That is the whole answer to the downforce question — but don’t take a paragraph’s word for it. The models below are live: drag the sliders, set every efficiency to perfect, and try to find the setting where a closed loop wins. There isn’t one, and seeing <em>why</em> is the point.</p></section>'+
+
+   '<section style="margin-top:56px"><h2>The fourteen models</h2>'+
+   '<p class="sub">Every card opens an interactive model — the sliders drive the diagram and every number recomputes as you drag.</p></section>';
   GROUPS.forEach(gr=>{
     const items=PAGES.filter(p=>p.cat===gr.k);
     h+='<div class="grouphead"><span class="g '+gr.k+'">'+(gr.k==="works"?"✓ ":gr.k==="marginal"?"~ ":"✕ ")+gr.t+' · '+items.length+'</span><span class="gd">'+gr.d+'</span></div><div class="cards">';
@@ -1167,7 +1238,7 @@ function renderHome(){
       h+='<a class="cd" data-v="'+p.cat+'" href="#/'+p.id+'"><div class="num">MODEL '+(i<10?"0":"")+i+'</div>'+
          '<h3>'+p.title+'</h3><p class="hook">'+p.kick+'</p>'+
          '<div class="foot"><span class="badge">'+(p.cat==="works"?"✓ Works":p.cat==="marginal"?"~ Too small":"✕ Fails")+'</span>'+
-         '<span class="open">OPEN →</span></div></a>';
+         '<span class="open">OPEN LIVE MODEL →</span></div></a>';
     });
     h+='</div>';
   });
@@ -1199,7 +1270,8 @@ function renderModel(p){
      '<h1>'+p.title+'</h1><p class="kick">'+p.kick+'</p>'+
      '<div class="esrc">ENERGY COMES FROM &nbsp;·&nbsp; '+p.esrc+'</div></div>'+
    '<div class="panel grid"><div class="stage"><svg id="stage" viewBox="0 0 980 '+p.stageH+'" role="img" aria-label="'+p.title+' model"></svg></div>'+
-   '<div class="side">'+ctrls+'<div class="big" id="bigOut"></div><div class="rows tech" id="rowOut"></div>'+
+   '<div class="side virgin" id="sidePanel"><div class="tryit"><span class="dot"></span><span>Live model — drag the sliders. The picture and every number update.</span></div>'+
+   ctrls+'<div class="big" id="bigOut"></div><div class="rows tech" id="rowOut"></div>'+
    '<div class="verdict" id="verd"></div></div></div>'+
    '<div class="eq tech" id="eqBox"></div>'+
    '<div class="note"><span class="plain">'+p.note.plain+'</span><span class="tech">'+p.note.tech+'</span></div>'+
@@ -1208,10 +1280,13 @@ function renderModel(p){
   const hl=document.getElementById("homeLink");
   hl.textContent="◀ ALL 14 MODELS"; hl.style.pointerEvents="";
   SVG=document.getElementById("stage"); CUR=p; VALS={};
+  const side=document.getElementById("sidePanel");
   p.controls.forEach(c=>{
     VALS[c.id]=c.val;
     const inp=document.getElementById("ci_"+c.id);
-    inp.addEventListener("input",()=>{VALS[c.id]=+inp.value;update();});
+    const fill=()=>inp.style.setProperty("--p",((+inp.value-c.min)/(c.max-c.min)*100)+"%");
+    fill();
+    inp.addEventListener("input",()=>{VALS[c.id]=+inp.value;fill();side.classList.remove("virgin");update();});
   });
   update();
 }

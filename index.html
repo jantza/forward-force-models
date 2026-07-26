@@ -337,7 +337,7 @@ const PAGES=[
 {
  id:"wing", cat:"fails", title:"Tilting the wing forward",
  kick:"Angle a wing steeply enough and surely some of its push points ahead — the way your hand does out of a car window?",
- esrc:"Nothing. <b>Closed loop.</b>", stageH:580,
+ esrc:"<b>Nothing.</b> The car would be feeding on itself.", stageH:580,
  controls:[
   {id:"v",lab:"Speed",min:20,max:220,step:5,val:155,fmt:v=>num(v)+" mph"},
   {id:"a",lab:"Wing tilt",min:-20,max:30,step:1,val:10,fmt:v=>v+"°",
@@ -415,7 +415,7 @@ const PAGES=[
 /* ===== 2 · LAND YACHT ===== */
 {
  id:"land-yacht", cat:"works", title:"Land yacht",
- kick:"A wing on wheels, angled so the wind's push has a component pointing where you want to go.",
+ kick:"A wing on wheels. Angle it right and the wind's push tips towards where you want to go — and you can end up beating the wind itself.",
  esrc:"<b>The wind</b> — air moving relative to the ground.", stageH:510,
  P:{m:600,Crr:0.015,Ss:6.0,CL:1.2,CD:0.15,hull:0.50},
  controls:[
@@ -530,8 +530,8 @@ const PAGES=[
 /* ===== 3 · BLACKBIRD ===== */
 {
  id:"blackbird", cat:"works", title:"Straight downwind, faster than the wind",
- kick:"A cart with a big propeller geared to its wheels, running dead downwind and overtaking the very wind pushing it.",
- esrc:"The gap between <b>two media</b> — air and ground.", stageH:770,
+ kick:"A cart with a propeller geared to its wheels, running straight downwind and overtaking the wind that's pushing it. This is the one people called a hoax.",
+ esrc:"The <b>air and the ground moving past each other.</b>", stageH:770,
  controls:[
   {id:"e",lab:"How good the machine is",min:40,max:95,step:1,val:68,fmt:v=>v+"%",
    hint:v=>v>90?"better than anything ever built":v>75?"very good":"ordinary propeller and gearing"},
@@ -595,7 +595,7 @@ const PAGES=[
 /* ===== 4 · DYNAMIC SOARING ===== */
 {
  id:"dynamic-soaring", cat:"works", title:"Dynamic soaring",
- kick:"Dive repeatedly from fast-moving air into slow-moving air and back, banking a little energy on every crossing.",
+ kick:"Dive back and forth between fast air and slow air, pocketing a bit of speed every time you cross. No engine, barely any flapping.",
  esrc:"The <b>gap between two layers</b> of air moving at different speeds.", stageH:500,
  K:0.082, N:8,
  controls:[
@@ -706,7 +706,7 @@ const PAGES=[
 /* ===== 6 · JETS ===== */
 {
  id:"jets", cat:"works", title:"Jets and rockets",
- kick:"Skip the tyres entirely and throw mass out of the back. Honest thrust, no cleverness.",
+ kick:"Forget the tyres. Point a jet engine backwards and light it. No cleverness required, just fire.",
  esrc:"<b>Fuel on board.</b> You carry the energy with you.", stageH:500,
  PW:1000*745.7,
  controls:[
@@ -854,7 +854,7 @@ const PAGES=[
 /* ===== 9 · REGEN SUSPENSION ===== */
 {
  id:"regen-suspension", cat:"marginal", title:"Regenerative suspension",
- kick:"Dampers that generate electricity as the wheels move over bumps — the one idea here that genuinely touches downforce.",
+ kick:"Shock absorbers that generate electricity as the wheels bounce over bumps. This is the closest anyone gets to actually cashing in downforce.",
  esrc:"<b>Bumps</b> in the road surface.", stageH:450,
  EG:0.6,
  controls:[
@@ -898,7 +898,7 @@ const PAGES=[
 /* ===== 10 · PIEZO ===== */
 {
  id:"piezo", cat:"marginal", title:"Piezoelectric harvesting",
- kick:"Squeeze certain crystals and they emit a trickle of current. Bury them in the tyre and gather energy from the flexing.",
+ kick:"Some crystals spit out a trickle of electricity when you squeeze them. Bury a load of them in the tyres and collect as they flex.",
  esrc:"<b>Flexing</b> of the tyre and chassis.", stageH:430,
  E:50e-6,
  controls:[
@@ -946,7 +946,7 @@ const PAGES=[
 {
  id:"roof-turbine", cat:"fails", title:"A wind turbine on the roof",
  kick:"You're already driving into a hurricane of your own making. Why not put a turbine in it and feed the motor?",
- esrc:"<b>Nothing.</b> Closed loop.", stageH:510,
+ esrc:"<b>Nothing.</b> The car would be feeding on itself.", stageH:510,
  V:toMps(135),
  controls:[
   {id:"A",lab:"Rotor size",min:1,max:45,step:1,val:11,fmt:v=>v+" sq ft",
@@ -993,7 +993,7 @@ const PAGES=[
 /* ===== 12 · DOWNHILL ===== */
 {
  id:"downhill", cat:"fails", title:"Going downhill so downforce shoves you along",
- kick:"On a descent, surely all that downforce picks up a component pointing down the slope?",
+ kick:"Going down a hill, surely some of that downforce tips forwards and shoves you along the slope?",
  esrc:"<b>Nothing extra.</b> Gravity was already doing it.", stageH:540,
  V:toMps(135),
  controls:[
@@ -1167,51 +1167,51 @@ const PAGES=[
 
 /* ========================= HOME ========================= */
 const GROUPS=[
- {k:"works",   t:"Works",              d:"Seven that genuinely produce forward force. Every one draws its energy from outside the car."},
- {k:"marginal",t:"Works, but far too small", d:"Two that are real and measurable, and out by a factor of thousands."},
- {k:"fails",   t:"Doesn't work",       d:"Five that fail — including two that sound entirely reasonable."}
+ {k:"works",   t:"These work",              d:"Seven that really do push you forwards. Every one is taking energy from something outside the car."},
+ {k:"marginal",t:"Real, but way too small", d:"Two that genuinely produce power, and miss what you'd need by a factor of thousands."},
+ {k:"fails",   t:"These don't work",       d:"Five that fail — including two that sound completely sensible until you run the numbers."}
 ];
 const HIST=[
- {yr:"1870s",v:"works",t:"Ice yachts outrun their own wind",id:"land-yacht",
-  d:"On the frozen Hudson, ice yachts were timed running well past the speed of the wind driving them — for a few decades they were the fastest vehicles on earth. How a craft can outrun the only thing pushing it took another century to pin down properly.",
-  go:"See why a sail can beat its wind"},
- {yr:"1883",v:"works",t:"Rayleigh and the albatross",id:"dynamic-soaring",
-  d:"Lord Rayleigh works out how albatrosses cross oceans while barely flapping: they ratchet energy out of the difference between wind layers. The same trick now flings radio-controlled gliders past 500 mph with no engine at all.",
-  go:"Fly the ratchet yourself"},
- {yr:"1970 · 1978",v:"fails",t:"The sucker cars — banned for working",id:"fan-car",
-  d:"The Chaparral 2J used two fans to suck itself onto the track; Brabham’s BT46B won its only Grand Prix and was withdrawn. Both spent engine power to make downforce. Notice the direction of that trade — nobody has ever run it backwards.",
-  go:"Run the fan-car numbers"},
- {yr:"1997",v:"works",t:"Thrust goes supersonic",id:"jets",
-  d:"ThrustSSC does 763 mph. Past roughly 400 mph, tyres can no longer push a car — power divided by speed withers exactly when you need it. Every big record since has been set by throwing mass out of the back instead.",
-  go:"See where wheels give up"},
- {yr:"2009",v:"works",t:"Greenbird: 126 mph from a breeze",id:"land-yacht",
-  d:"Richard Jenkins’ land yacht sets the wind-powered speed record on a dry lake — several times the speed of the wind that day. The ice-yacht mystery, now fully understood and pushed to its limit.",
-  go:"Find the fast angle"},
- {yr:"2008–2010",v:"works",t:"The internet’s angriest physics problem",id:"blackbird",
-  d:"A cart called Blackbird claims to run dead downwind faster than the wind, continuously. Physics forums call it fraud for two years — until official observers certify 2.8× wind speed. Ride along with the wind and the paradox dissolves.",
-  go:"Resolve the paradox"},
- {yr:"2010 · 2011",v:"works",t:"F1 discovers subtraction",id:"drag-deletion",
-  d:"McLaren’s F-duct, then DRS: the cheapest forward force turns out to be drag that stops existing. The car cannot tell 100 lb of extra push from 100 lb of deleted resistance.",
+ {yr:"1870s",v:"works",t:"Sledges that outran the wind",id:"land-yacht",
+  d:"Rich guys on the frozen Hudson River bolted sails onto sledges and raced them. The sledges went faster than the wind pushing them — not a little faster, several times faster. For a couple of decades these were the fastest vehicles humans had built. Nobody could properly explain how something beats the only thing shoving it, and people argued about it for the next century.",
+  go:"See how a sail beats its own wind"},
+ {yr:"1883",v:"works",t:"How an albatross crosses an ocean",id:"dynamic-soaring",
+  d:"An albatross flies thousands of miles barely flapping. Lord Rayleigh worked out the trick: wind is slow right down near the waves and fast higher up, and the bird keeps diving between the two, pocketing a bit of speed on every crossing. People fly radio-controlled gliders this way now, behind mountain ridges. The record is over 500 mph. No engine.",
+  go:"Fly the trick yourself"},
+ {yr:"1970 · 1978",v:"fails",t:"The cars that got banned for working",id:"fan-car",
+  d:"Two teams bolted giant fans on the back of race cars to suck them down onto the track. The Chaparral 2J was so quick it was outlawed. Brabham’s BT46B won the only race it ever entered and was quietly withdrawn before anyone could ban it. Both burned engine power to make downforce — keep an eye on which way that trade runs, because nobody has ever made it run backwards.",
+  go:"Run the fan car"},
+ {yr:"1997",v:"works",t:"Breaking the sound barrier on the ground",id:"jets",
+  d:"ThrustSSC hit 763 mph on two fighter-jet engines. Why not just use wheels? Because the push you get from an engine is its power divided by how fast you’re already going — so it fades away exactly when you need it most. Past about 400 mph wheels are done. Every serious record since has been set by fire instead.",
+  go:"Watch the wheels give up"},
+ {yr:"2009",v:"works",t:"126 mph out of a breeze",id:"land-yacht",
+  d:"Richard Jenkins built what is basically an aeroplane wing on three wheels and drove it across a dry lake bed at 126 mph, in a wind nowhere near that fast. Same physics as the ice sledges, finally understood well enough to push to the limit.",
+  go:"Find the fastest angle"},
+ {yr:"2008–2010",v:"works",t:"The argument that broke the internet",id:"blackbird",
+  d:"A guy built a cart with a propeller geared to its wheels and said it could drive straight downwind faster than the wind — and keep doing it, not just coast. Physics forums lost their minds. People called it a hoax, a scam, perpetual motion. Then official observers timed it at 2.8× the wind speed and it was real.",
+  go:"See how it isn’t cheating"},
+ {yr:"2010 · 2011",v:"works",t:"F1 works out that subtracting counts",id:"drag-deletion",
+  d:"McLaren found a loophole: a duct the driver blocked with his knee to kill the rear wing’s drag on the straights. It got banned, so F1 invented DRS, which does the same thing legally. The lesson is almost too simple — removing 100 lb of drag speeds you up exactly as much as adding 100 lb of push, and it’s far cheaper.",
   go:"Open the flap"},
- {yr:"2021",v:"works",t:"$10,000 says it’s impossible",id:"blackbird",
-  d:"A UCLA physics professor bets Veritasium’s Derek Muller that Blackbird violates thermodynamics. With Bill Nye and Neil deGrasse Tyson witnessing, the professor concedes on camera. The physics had been right there since 2010.",
-  go:"See what the professor missed"},
- {yr:"2009 → 2026",v:"works",t:"The braking gold mine",id:"energy-recovery",
-  d:"KERS arrives in F1; by 2026 the rules let cars recover 470 hp of braking energy. Unglamorous, but it is the one scheme in this whole story that reliably pays out on a windless day.",
-  go:"Catch a big stop"},
- {yr:"every few years",v:"fails",t:"The perpetual EV returns",id:"roof-turbine",
-  d:"A startup announces a wind turbine on an electric car, recharging as you drive. A turbine can only take energy from air by slowing it down — and slowing air down is what drag is. The arithmetic has never once survived.",
+ {yr:"2021",v:"works",t:"$10,000 says you’re wrong",id:"blackbird",
+  d:"A UCLA physics professor was so certain that downwind cart was impossible that he bet YouTuber Derek Muller ten grand on it. Bill Nye and Neil deGrasse Tyson held the money. The professor lost, paid up, and was decent about it. The explanation had been sitting there for a decade — it’s just genuinely easy to get wrong.",
+  go:"See what he missed"},
+ {yr:"2009 → 2026",v:"works",t:"Money in the brake discs",id:"energy-recovery",
+  d:"Slow an F1 car from 200 mph and all that motion normally turns into heat glowing in the brakes. So teams started catching it and firing it back out on the next straight. The 2026 rules allow 470 hp of it. It’s the least exciting idea in this whole story and the only one that reliably gives a race car free speed on a dead-still day.",
+  go:"Catch one big stop"},
+ {yr:"every couple of years",v:"fails",t:"The car that charges itself (it doesn’t)",id:"roof-turbine",
+  d:"Someone announces an electric car with a wind turbine on the roof that recharges while you drive. It never ships. A turbine can only pull energy out of air by slowing the air down, and air slowing you down is the exact definition of drag. You always pay more than you collect — but it sounds so reasonable that the idea keeps coming back.",
   go:"Try to break even"}
 ];
 function renderHome(){
   const v=document.getElementById("view");
-  let h='<header class="hero"><div class="kicker">Racecar aerodynamics</div>'+
-   '<h1>Can downforce be turned into <em>forward propulsion</em>?</h1>'+
-   '<p class="answer">A racecar’s wings press it down with more than its own weight. It feels like there ought to be a way to cash that in.</p>'+
-   '<p class="lede">People have chased that trade — and its cousins — for a hundred and fifty years. Some attempts were banned for working too well; one settled a $10,000 bet with a physics professor. The history comes first. Then fourteen live models hand you the physics, sliders and all, so you can push on every claim yourself.</p></header>'+
+  let h='<header class="hero"><div class="kicker">Racecar physics</div>'+
+   '<h1>Can downforce be turned into <em>free speed</em>?</h1>'+
+   '<p class="answer">An F1 car’s wings shove it into the track harder than the entire car weighs. Above about 130 mph it could, in theory, drive along the ceiling of a tunnel without falling off.</p>'+
+   '<p class="lede">That is a colossal amount of force, and it appears to be doing nothing useful. It really feels like you should be able to bend some of it forwards and get speed out of it for free. People have been chasing that idea, and a pile of ideas like it, for about 150 years — some got banned for working too well, one cost a physics professor $10,000. Here’s how that went, and then fourteen working models you can take apart yourself.</p></header>'+
 
-   '<section><h2>A short history of stealing forward force</h2>'+
-   '<p class="sub">Each episode links to a live model of its physics.</p><div class="tl">';
+   '<section><h2>150 years of trying to get something for nothing</h2>'+
+   '<p class="sub">Every one of these links straight to a model where you can play with the physics behind it.</p><div class="tl">';
   HIST.forEach(e=>{
     const p=PAGES.filter(x=>x.id===e.id)[0], i=PAGES.indexOf(p)+1;
     h+='<div class="tli" data-v="'+e.v+'"><div class="yr">'+e.yr+'</div><h3>'+e.t+'</h3>'+
@@ -1219,17 +1219,17 @@ function renderHome(){
   });
   h+='</div></section>'+
 
-   '<section><h2>The pattern hiding in that history</h2>'+
-   '<p class="sub">Line the attempts up and one question separates every success from every failure: <strong style="color:var(--ink)">where is the energy actually coming from?</strong></p>'+
-   '<div class="test"><div class="tbox yes"><div class="h">✓ Can work</div><div class="q">"From something outside the car."</div>'+
-   '<div class="d">Wind, wind shear, another car’s wake, fuel, braking energy already being thrown away. A real source, so the loop is open. Every attempt in the history that worked lives in this box.</div></div>'+
-   '<div class="tbox no"><div class="h">✕ Always fails</div>'+
-   '<div class="q">"From the car\'s own motion through still air."</div>'+
-   '<div class="d">A closed loop — feeding the car energy the car itself produced. Nature charges a fee at every conversion, so the loop always loses. The fan cars, the roof turbines, and downforce itself all live here.</div></div></div>'+
-   '<p class="lede" style="margin-top:22px">That is the whole answer to the downforce question — but don’t take a paragraph’s word for it. The models below are live: drag the sliders, set every efficiency to perfect, and try to find the setting where a closed loop wins. There isn’t one, and seeing <em>why</em> is the point.</p></section>'+
+   '<section><h2>So why did some of those work and others flop?</h2>'+
+   '<p class="sub">Line them all up and one question sorts the winners from the losers every single time: <strong style="color:var(--ink)">where is the energy actually coming from?</strong></p>'+
+   '<div class="test"><div class="tbox yes"><div class="h">✓ This can work</div><div class="q">"From something outside the car."</div>'+
+   '<div class="d">Wind. The gap between fast air and slow air. The hole another car just punched through the air. Fuel in the tank. Heat you were about to waste in the brakes anyway. If you\'re taking a cut of energy that <em>something else</em> is spending, you\'re fine — and every single success in that history is in this box.</div></div>'+
+   '<div class="tbox no"><div class="h">✕ This never works</div>'+
+   '<div class="q">"From the car\'s own motion."</div>'+
+   '<div class="d">This is charging your phone with your phone. Every time energy gets converted from one form to another you lose a slice of it, so a loop that feeds itself always winds down — no matter how good the parts are. The fan cars, the roof turbines, and downforce itself all sit in here.</div></div></div>'+
+   '<p class="lede" style="margin-top:22px">That’s the answer to the downforce question. But don’t take a paragraph’s word for it — every model below is live. Crank the sliders to the ends, set the efficiencies to a physically impossible 100%, and go hunting for one setting where a car powers itself. You won’t find one. Watching exactly where it breaks is the whole point.</p></section>'+
 
    '<section style="margin-top:56px"><h2>The fourteen models</h2>'+
-   '<p class="sub">Every card opens an interactive model — the sliders drive the diagram and every number recomputes as you drag.</p></section>';
+   '<p class="sub">Each card opens a working model. Drag a slider and the picture moves and every number recalculates.</p></section>';
   GROUPS.forEach(gr=>{
     const items=PAGES.filter(p=>p.cat===gr.k);
     h+='<div class="grouphead"><span class="g '+gr.k+'">'+(gr.k==="works"?"✓ ":gr.k==="marginal"?"~ ":"✕ ")+gr.t+' · '+items.length+'</span><span class="gd">'+gr.d+'</span></div><div class="cards">';
@@ -1242,7 +1242,7 @@ function renderHome(){
     });
     h+='</div>';
   });
-  h+='<footer><p>Every model is live — the numbers move when you move the sliders. Switch to <b>PHYSICS</b> in the top bar for the equations behind each one. All figures in US units; air density 0.002377 slug/ft³, reference car 1,760 lb.</p>'+
+  h+='<footer><p>Every model is live — the numbers move when you move the sliders. If you want the actual equations, hit <b>PHYSICS</b> in the top bar and they appear on every page. All figures in US units; air density 0.002377 slug/ft³, reference car 1,760 lb.</p>'+
      '<p style="margin-top:10px">Records cited: <a href="https://en.wikipedia.org/wiki/Greenbird">Greenbird</a> · '+
      '<a href="https://en.wikipedia.org/wiki/Blackbird_(wind-powered_vehicle)">Blackbird</a> · '+
      '<a href="https://www.formula1.com/en/latest/article/2026-regulations-explained-all-you-need-to-know-about-f1s-new-power-units.14jfv7a36905uDJDdNyfQd">F1 2026 power units</a> · '+
